@@ -1,6 +1,6 @@
 # CAMPUSLOOP — PROGRESS & SESSION HANDOFF
 
-> Last updated: 21 November 2026 (end of Day 11 / Resource Details)
+> Last updated: 22 November 2026 (end of Day 12 / Create Listing form)
 > Companion docs: `CAMPUSLOOP_MASTER_HANDOFF.md` (history Day 1 → mid-Day 8), `PROJECT_CONTEXT.md`, PRD v3.0.
 > Labels: **[VERIFIED]** = seen in source export, pasted by Anjali, or confirmed by her in chat. **[UNVERIFIED]** = instructed/reported but not seen. **[OPEN]** = undecided.
 
@@ -10,9 +10,9 @@
 
 - **Project:** CampusLoop (MERN campus resource-sharing platform), Anjali's main resume project, built in mentor mode.
 - **Phase:** Phase 1 — Frontend with dummy data. Backend not started.
-- **Done:** Days 1–8 (foundation, routing, theme, components, landing page + wrap-up), **Day 9 = Marketplace**, **Day 10 = Dashboard**, **Day 11 = Resource Details** — all tested by her.
-- **Next:** Day 12 — Create Listing form (tomorrow). See Section 10.
-- **Overall:** ~11 of the planned 50 days. Backend and most remaining pages still to do.
+- **Done:** Days 1–8 (foundation, routing, theme, components, landing page + wrap-up), **Day 9 Marketplace**, **Day 10 Dashboard**, **Day 11 Resource Details**, **Day 12 Create Listing form** — all tested by her.
+- **Next:** Day 13 — Ticket checkbox + ticket fields + ticket validation (and the start of Lost & Found list if time allows). Starts tomorrow. See Section 10.
+- **Overall:** ~12 of the planned 50 days. Backend and most remaining pages still to do.
 
 ---
 
@@ -20,7 +20,7 @@
 
 Earlier, Anjali uploaded `CampusLoop_Full_Source.txt` (code only: no images, no `.git`, no `public/`). Verified then: Theme Context wired, `Counter.jsx` deleted, `Home.jsx` clean, `/login` route exists (no Navbar link), React 19, Vite 8, react-router-dom 7, Tailwind 4 (`@tailwindcss/vite`), lucide-react. Checkpoint commit then: **`c5e3aff`**.
 
-Later pastes: `Navbar.jsx` + `App.jsx` (start of Day 10), `Dashboard.jsx` (Day 10 debugging), `ListingCard.jsx` (Day 11; pasted mixed with `SaveButton.jsx` code, but app was running so real files are assumed fine — [UNVERIFIED] that `ListingCard.jsx` has no stray `SaveButton` code inside it).
+Later pastes: `Navbar.jsx` + `App.jsx` (start of Day 10), `Dashboard.jsx`, `ListingCard.jsx` (pasted mixed with `SaveButton.jsx`; app was running so the real files are assumed fine — [UNVERIFIED]), `CreateListing.jsx` (mid-Day 12, before the last two edits), `Marketplace.jsx` (end of Day 12, before the Create Listing link was added).
 
 Old discrepancy list status:
 | Finding | Status |
@@ -30,155 +30,180 @@ Old discrepancy list status:
 | Unused `use` import in `Login.jsx` | Fixed |
 | `listings.js` Lend ₹150 / Rent ₹2500 | Fixed (Lend 0, Rent 50; period not shown on card) |
 | `App.css` imported nowhere (dead file) | Not touched |
-| Dark-mode gaps: `ListingCard` type badge has no light-mode bg/text colour; mobile menu in `Navbar.jsx` (no `dark:` text, no bg), `NotFound.jsx`, `Profile.jsx`, `Button` secondary; Dashboard/ResourceDetails text mostly has `dark:` classes | Not touched |
+| Dark-mode gaps: `ListingCard` type badge has no light-mode bg/text colour; mobile menu in `Navbar.jsx`, `NotFound.jsx`, `Profile.jsx`, `Button` secondary; `Marketplace.jsx` h1 is `text-brand-600` only | Not touched |
 | Placeholder text "Landing page yahan banega." in LostFound/NeedBoard/Messages | Not touched |
 | `index.html` title "client", default favicon | Not touched |
 | `docs/` nested duplicate "Continuity Pack" | Not touched |
+| `Marketplace.jsx` used `import listings from ...` (default import) while other files use `{ listings }` — means `listings.js` may still have an `export default listings` in addition to the named export | Fix instructed in Day 12 (switch to named import); [UNVERIFIED] whether `listings.js` still has the default export |
 
 ---
 
 ## 3. Everything Completed
 
 ### Day 8 wrap-up
-Theme-aware hero (`isDark` from `useContext(ThemeContext)`, `src={isDark ? heroDarkImg : heroImg}`), dark text/gradient on hero, logo in Navbar (`h-5 w-auto`), cleanups. Tested.
+Theme-aware hero (`isDark` from `useContext(ThemeContext)`, `src={isDark ? heroDarkImg : heroImg}`), dark text/gradient on hero, logo in Navbar, cleanups. Tested.
 
-### Day 9 — Marketplace (tested, committed, pushed [VERIFIED push: `beb0e27..76f7ddd main -> main`, up to date, clean tree])
-`Marketplace.jsx`: grid of all listings; search (controlled input, case-insensitive `.filter` + `.includes` + `.toLowerCase`); empty state; type buttons (All/Sell/Rent/Lend/Giveaway, active highlight via `selectedType === t`); category `<select>` via `categories.map`; combined filters with `&&` and `(x === 'All' || item.y === x)`. `listings.js` has `category` per item; Lend/Rent prices fixed.
+### Day 9 — Marketplace (tested)
+`Marketplace.jsx`: grid of all listings; search (controlled input, case-insensitive `.filter` + `.includes` + `.toLowerCase`); empty state; type buttons (All/Sell/Rent/Lend/Giveaway, `selectedType === t` highlight); category `<select>` via `categories.map`; combined filters with `&&` and `(x === 'All' || item.y === x)`. `listings.js` has `category` per item; Lend/Rent prices fixed.
 
 ### Day 10 — Dashboard (tested)
-`Dashboard.jsx` + `/dashboard` route + Navbar link (one `links` array feeds desktop and mobile menus); `StatCard.jsx` (props `label`, `value`, `icon`); stat cards "Listings on campus" = `listings.length` (5) and "Free items" = `listings.filter((item) => item.price === 0).length` (2); "Explore listings" = `listings.slice(0, 3).map(...)` (named "Explore", not "Recommended", because SmartMatch/AI doesn't exist); honest empty-state boxes "Upcoming returns" / "Recent activity". Not built (need auth/backend/AI): sidebar, SmartMatch box, "Need Something?" and "My Stats" panels.
+`Dashboard.jsx` + `/dashboard` route + Navbar link (one `links` array feeds both menus); `StatCard.jsx`; stat cards "Listings on campus" (`listings.length` = 5) and "Free items" (`.filter(price === 0).length` = 2); "Explore listings" (`slice(0, 3)`); honest empty-state boxes "Upcoming returns" / "Recent activity". Not built (need auth/backend/AI): sidebar, SmartMatch box, "Need Something?" and "My Stats" panels.
 
-### Day 11 — Resource Details (tested; all steps reported working by her)
-1. `src/pages/ResourceDetails.jsx` created; `App.jsx` route `<Route path="/marketplace/:id" element={<ResourceDetails />} />` (above `path="*"`).
-2. `useParams()` → `const { id } = useParams()`; id is a **string**.
-3. `const listing = listings.find((item) => item.id === Number(id))` (`Number()` needed because `3 === '3'` is false).
-4. Not-found state: `if (!listing) { return (...) }` with message "Listing not found" and `<Link to="/marketplace">` back link (early return prevents `undefined.title` crash).
-5. Details layout: back link, "No image" placeholder block, type badge, title, `priceText` (copied `if/else if/else` Free / Price not set. / ₹N logic, using `listing.price`), Category, Condition, Location. Seller info, Request/Chat buttons, ratings are NOT shown (don't exist yet).
-6. `ListingCard.jsx`: added `import { Link } from 'react-router-dom'`, `id` in the props, and the **title is a `<Link to={`/marketplace/${id}`}>`** (decision: only the title is the link, not the whole card, to avoid click conflicts with `SaveButton`). Image is not clickable yet.
-7. Commits suggested: `Day 11: ResourceDetails route`, `Day 11: read id with useParams`, `Day 11: find listing by id`, `Day 11: not found state for ResourceDetails`, `Day 11: ResourceDetails layout with price logic`, `Day 11: link ListingCard title to details page` + `git push` + `git status`. Whether these were committed AND pushed is [UNVERIFIED] (she said "done"; no `git status` output pasted after Day 9).
+### Day 11 — Resource Details (tested)
+`ResourceDetails.jsx`, route `/marketplace/:id`, `useParams`, `listings.find((item) => item.id === Number(id))`, not-found early return with back link, details layout with `priceText` logic (Free / Price not set. / ₹N), `ListingCard` title is a `<Link to={`/marketplace/${id}`}>` (only the title, not the whole card; image not clickable).
 
-### Current data files [VERIFIED as pasted]
-- `src/data/listings.js`: `export const listings` — 5 items `{ id, title, price, type, category, condition, location, image: null }` (1 DBMS Notes Lend/Books/0; 2 Casio Calculator Sell/Electronics/300; 3 Sony Headphones Rent/Electronics/50; 4 Java Book Sell/Books/250; 5 Study Table Giveaway/Hostel Essentials/0).
+### Day 12 — Create Listing form (tested step by step; she reported "sab chal raha hai")
+1. `src/pages/CreateListing.jsx` created; route `<Route path="/create-listing" element={<CreateListing />} />` in `App.jsx` (above `path="*"`). Route has no `:id` because the listing doesn't exist yet.
+2. **Object state:** `const emptyForm = { title: '', type: 'Sell', category: '', price: '', condition: '', location: '' }` defined **outside** the component; `const [form, setForm] = useState(emptyForm)`.
+3. **Generic handler:** `handleChange(e)` uses `const { name, value } = e.target`, `setForm({ ...form, [name]: value })`, and clears errors: if `name === 'type'` → `setErrors({ ...errors, type: '', price: '' })`, else `setErrors({ ...errors, [name]: '' })`.
+4. **Fields** (all inside `<form onSubmit={handleSubmit}>`, plain Tailwind-styled `<input>`/`<select>` with `name` attributes; the shared `Input` component is NOT used): title (text), type select (Sell/Rent/Lend/Giveaway), category select (`categories.map`, first option `value=""` "Select category"), price (type="number", shown only when type is Sell or Rent; placeholder "Price (₹)" or "Price per day (₹)" for Rent), condition select (Like new/Excellent/Good/Fair, placeholder option), location (text).
+5. **Validation in `handleSubmit`:** `e.preventDefault()`, `setSuccess(false)`, `newErrors` object: title `.trim() === ''`; category/condition `=== ''`; location `.trim() === ''`; for Sell/Rent, price `=== ''` or `Number(price) <= 0` → "Enter a price greater than 0". Messages shown under each field (`{errors.x && <p className="mt-1 text-sm text-red-600">…</p>}`). `Object.keys(newErrors).length === 0` means valid.
+6. **On valid submit:** builds a clean object `const listing = { ...form, price: form.type === 'Sell' || form.type === 'Rent' ? Number(form.price) : 0 }`, `console.log(listing)`, `setSuccess(true)`, `setForm(emptyForm)`. Success message (green): "Form submitted! (Demo only. Nothing is saved until we build the backend.)". Honest copy: nothing is saved/added to `listings.js`.
+7. Debug `<pre>{JSON.stringify(form…)}</pre>` was used during development and then **removed** (instructed; she said everything works) [VERIFIED by her statement].
+8. **Marketplace link:** `Marketplace.jsx` got `import { Link } from 'react-router-dom'`, named import `{ listings }`, and the header was wrapped in a flex row with a purple `<Link to="/create-listing">+ Create Listing</Link>` on the right. She did the edit and moved on to the commit; she did not explicitly report the button test [UNVERIFIED].
+9. **Git:** she asked for all of Day 12 as one commit. Command given: `git commit -m "Day 12: Create Listing form with validation" -m "<details>"`. Her `git status` showed "working tree clean" and "ahead of 'origin/main' by 1 commit"; she then ran `git push` and said "ho gaya bhai" (final `git status` / hash not pasted). Exact commit message used and hash: [UNVERIFIED].
+
+### Current data files [VERIFIED as pasted earlier]
+- `src/data/listings.js`: `export const listings` — 5 items `{ id, title, price, type, category, condition, location, image: null }` (1 DBMS Notes Lend/Books/0; 2 Casio Calculator Sell/Electronics/300; 3 Sony Headphones Rent/Electronics/50; 4 Java Book Sell/Books/250; 5 Study Table Giveaway/Hostel Essentials/0). Possible leftover default export (see Section 2).
 - `src/data/categories.js`: `export const categories` — Books, Stationery, Electronics, Hostel Essentials, Clothing, Sports, Other (each `name`, lucide `icon`, full-class `tint`).
 
 ---
 
 ## 4. Files Created / Modified / Deleted
 
-**Created (Days 10–11):** `client/src/pages/Dashboard.jsx`, `client/src/components/StatCard.jsx`, `client/src/pages/ResourceDetails.jsx`.
-**Modified (Days 10–11):** `client/src/App.jsx` (imports + `/dashboard` and `/marketplace/:id` routes), `client/src/components/Navbar.jsx` (`links` array), `client/src/components/ListingCard.jsx` (Link + `id` prop), `docs/CAMPUSLOOP_PROGRESS.md` (this file).
-**Earlier:** `Marketplace.jsx`, `listings.js`, `categories.js` (restored after accidental overwrite), `Home.jsx`, `Navbar.jsx` (logo), `index.css`, `Login.jsx`; assets `hero-dark.png`, `logo.png` (not visible in export).
+**Created (Days 10–12):** `client/src/pages/Dashboard.jsx`, `client/src/components/StatCard.jsx`, `client/src/pages/ResourceDetails.jsx`, `client/src/pages/CreateListing.jsx`.
+**Modified (Days 10–12):** `client/src/App.jsx` (routes `/dashboard`, `/marketplace/:id`, `/create-listing`), `client/src/components/Navbar.jsx` (`links` array), `client/src/components/ListingCard.jsx` (Link + `id` prop), `client/src/pages/Marketplace.jsx` (Create Listing link, imports), `docs/CAMPUSLOOP_PROGRESS.md` (this file).
+**Earlier:** `Home.jsx`, `Navbar.jsx` (logo), `index.css`, `Login.jsx`, `listings.js`, `categories.js` (restored after an accidental overwrite); assets `hero-dark.png`, `logo.png` (not visible in export).
 **Deleted:** none.
 
 ---
 
 ## 5. Concepts Learned
 
-Earlier: `useContext`, destructuring from context, re-render on Provider change, ternary for `src`, mobile-first breakpoints (`md:`, `lg:`), `key`, `slice`, `.filter()` (new array, no mutation), `.includes()`/`.toLowerCase()`, derived state, multiple `useState`, `&&`/`||` short-circuit + parentheses, conditional rendering, empty states, controlled `<select>`, single source of truth, adding a page = component + `<Route>` + `links` entry, reusable `StatCard`, values computed from data, `slice` end-index rule, default vs named exports/imports (`export default X` ↔ `import X from`; `export const X` ↔ `import { X } from`), honest UI (no fake data).
+Earlier: `useContext`, destructuring from context, re-render on Provider change, ternary for `src`, mobile-first breakpoints (`md:`, `lg:`), `key`, `slice`, `.filter()` (new array, no mutation), `.includes()`/`.toLowerCase()`, derived state, multiple `useState`, `&&`/`||` short-circuit + parentheses, conditional rendering, empty states, controlled `<select>`, single source of truth, adding a page = component + `<Route>` + `links` entry, reusable `StatCard`, values computed from data, `slice` end-index rule, default vs named exports/imports, dynamic route `:id`, `useParams` (string), `.find()` vs `.filter()`, `Number(id)`, early return for not-found, `priceText` outside JSX, `<Link>` vs `<a>` (no page reload, SPA), template literal in `to`.
 
-Day 11:
-- **Dynamic route** `/marketplace/:id` (`:id` = URL parameter placeholder); without it `/marketplace/3` falls to `path="*"` → 404.
-- **`useParams()`** returns an object of URL params; values are **strings**.
-- **`.find()`** returns the first matching item (or `undefined`); `.filter()` returns an array of all matches.
-- **String vs number:** `3 === '3'` is false → convert with `Number(id)`.
-- **Early return** for not-found (prevents `Cannot read properties of undefined`).
-- **`priceText` variable** outside JSX keeps Free / Price not set / ₹N logic in one place (`{listing.price}` would show `0`, not "Free").
-- **`<Link>` vs `<a>`:** `<a href>` reloads the whole page (state resets); `<Link>` changes the URL without reload → SPA behaviour.
-- **Template literal** in `to={`/marketplace/${id}`}` (backticks).
-- **Event bubbling** risk (button inside a clickable card) — avoided by linking only the title.
+Day 12:
+- **Object state for forms** (one `useState` object instead of one per field).
+- **Spread + computed key:** `{ ...form, [name]: value }`; one generic `handleChange` works for every input/select because each has a `name`.
+- **`setState` replaces, doesn't merge** → without `...form`/`...errors` other keys vanish.
+- **Input values are always strings** (even `type="number"`) → convert with `Number()` before comparing/saving.
+- **Select placeholder option `value=""`** keeps UI and state in sync and makes "nothing chosen" detectable.
+- **Conditional fields** (price only for Sell/Rent) via `&&` with brackets around the `||` condition.
+- **Validation:** `newErrors` object, `.trim()`, `Object.keys(newErrors).length === 0`; errors in state; message under each field; **frontend validation is UX, backend must repeat it** (security/data integrity).
+- **Clearing errors on typing** (`setErrors({ ...errors, [name]: '' })`), special case: changing `type` also clears the `price` error.
+- **Form submit:** `<form onSubmit>`, `preventDefault` (without it the page reloads and state is lost).
+- **Don't mutate state:** build a new `listing` object from a copy (`...form`) with a converted price.
+- **`emptyForm` outside the component** (fixed constant, used for both initial state and reset).
+- **Success feedback + reset**, with honest "demo only" copy.
+- Reading an error: missing `useState` for `success` caused `success is not defined` — fix by adding the state line.
 
 ---
 
 ## 6. Interview Question Bank (answers deferred by choice)
 
-**Anjali's decision (21 Nov 2026):** she will answer ALL interview questions together **at the end of the project**, not daily. Don't pressure her; keep adding each day's questions here. (Suggestion she heard: write at least one line per day so recall doesn't fade; her choice.) At the end, run a mock-interview session through this bank and give model answers.
+**Anjali's decision (21 Nov 2026):** she will answer ALL interview questions together **at the end of the project**, not daily. Don't pressure her; keep adding each day's questions here. At the end, run a mock interview through this bank and give model answers. (Suggestion she heard: write one line per day so recall doesn't fade; her choice.)
 
-Answered earlier (graded): shared `listings` array benefit (correct); `.filter()` (correct); `&&` + brackets (correct); blank screen/UX empty state (correct); `e.target.value` (correct); `.toLowerCase()` (correct); `isDark` via `useContext` (half right); `selectedType === t` (corrected); `||` short-circuit (correct); `slice(0,2)` count (right); why `StatCard` value changes with data (correct); `useParams` id type (correct: string); why no fake entries in empty-state boxes (right + honesty reason added).
+Answered in chat so far (graded): shared `listings` array benefit (correct); `.filter()` (correct); `&&` + brackets (correct); blank screen / UX empty state (correct); `e.target.value` (correct); `.toLowerCase()` (correct); `||` short-circuit (correct); `slice(0,2)` count (right); `StatCard` value changes with data (correct); `useParams` id is a string (correct); why no fake entries in empty boxes (right + honesty reason); `<Link>` vs `<a>` — twice (correct: no refresh); route without `:id` (right: no numbering/multiple forms; refined: id identifies an existing resource); `...form` removed (half right: other fields vanish, not just "effect"); category dropdown auto-updates (idea right; reason refined: options generated from the data array); price shown with quotes (reason refined: input values are strings; JSON just shows quotes); `Number()` on price (idea right).
 
-**Pending questions (unanswered, to revisit at the end):**
-- Day 8: How does the hero image change with theme? What does `listings.slice(0, 4).map(...)` do? Why is the gradient `md:`-only? What do `lg:` and `key` mean?
-- Day 9: Why isn't `filteredListings` kept in `useState`? Why option `value` must match the data field? What does `.filter()` return/mutate?
-- Day 10: default vs named import braces; why `StatCard` is reusable; why "Free items" count isn't state; why one added line in the `links` array updates both menus (answer: both menus `.map` over one array).
-- Day 11: What is `:id` and what does `useParams()` give? `.find()` vs `.filter()`? Why `Number(id)`? Why the early return `if (!listing)`? `Link` vs `<a>`? Why `priceText` is computed outside JSX? (model answers for several were already given in chat)
-- Resume-worthy talking points so far: single source of truth for data, derived data not state, honest UI without fake metrics, dynamic routes, reusable components.
+**Pending (unanswered / "nahi pata" — revisit at the end):**
+- Day 8: How does the hero image change with theme? `listings.slice(0,4).map(...)`? Why gradient `md:`-only? `lg:` and `key`?
+- Day 9: Why isn't `filteredListings` in `useState`? Option `value` must match the data field — why? Does `.filter()` mutate?
+- Day 10: default vs named import braces; why `StatCard` is reusable; why "Free items" count isn't state; why one added line in `links` updates both menus.
+- Day 11: What is `:id`, what does `useParams()` return? `.find()` vs `.filter()`? Why `Number(id)`? Why the early return? `priceText` outside JSX?
+- **Day 12 (new):**
+  1. Why one object state for the form instead of a `useState` per field?
+  2. Explain `setForm({ ...form, [e.target.name]: e.target.value })` — `...form`, `e.target.name`, `[ ]`.
+  3. What happens if `...form` is removed? (also `...errors`)
+  4. Input values are strings even with `type="number"` — what must you do before comparing/calculating?
+  5. Why does the select have a `value=""` placeholder option?
+  6. Why validate on the backend again after validating on the frontend?
+  7. Why is `emptyForm` outside the component?
+  8. Why build a new `listing` object from `...form` on submit instead of changing `form`?
+  9. How does one `handleChange` serve all fields?
+  10. Why clear an error as soon as the user types in that field?
+- Resume-worthy talking points so far: single source of truth for data, derived data not state, honest UI without fake metrics, dynamic routes, reusable components, controlled forms with generic handler, validation (frontend + planned backend).
 
 ---
 
 ## 7. Bugs, Errors, Unfinished
 
 **Bugs (all resolved):**
-- `categories.js` overwritten with listings code during a paste → `does not provide an export named 'categories'` in `Home.jsx` (Day 9). Fixed by restoring both data files. Lesson: check the VS Code tab name before pasting.
-- `import { ListingCard } from '../components/ListingCard'` in `Dashboard.jsx` → cards not showing (Day 10). Fixed by removing braces (default export).
-- Mixed pastes of several files in one message (Navbar+App+git output; ListingCard+SaveButton) — her real files appear fine; ask her to paste one file per code block.
+- `categories.js` overwritten with listings code during a paste → `does not provide an export named 'categories'` in `Home.jsx` (Day 9). Fixed by restoring both data files.
+- `import { ListingCard }` with braces in `Dashboard.jsx` → cards not showing (Day 10). Default export → import without braces.
+- `success is not defined` in `CreateListing.jsx` (Day 12): the `useState` line for `success` was missing. Fixed by adding it.
+- Several multi-file pastes in one block (Navbar+App+git output; ListingCard+SaveButton; Day 12 edits placed in wrong order) — ask her to paste one file per code block; for placement confusion give the whole file.
 
-**Unverified:** `console.log(isDark)` removed from `Home.jsx`; "Typing: …" test `<p>` removed from `Marketplace.jsx`; logo white-background fix in dark mode (needs transparent PNG); Day 10 and Day 11 commits/push; `DashBoard` → `Dashboard` function rename.
+**Unverified:** `console.log(isDark)` removed from `Home.jsx`; logo white-background fix in dark mode (needs transparent PNG); `DashBoard` → `Dashboard` rename; Day 12 button on Marketplace tested; `listings.js` default export leftover; exact Day 12 commit message/hash and final push output.
 
-**Still UI-only (don't treat as complete):** Home `SearchBar`, 4 `ActionCard`s (no onClick), `CategoryCard` (links to `/marketplace`, doesn't preselect category), `SaveButton` (local state, resets), `Login` (no validation/backend, no Navbar link), `FeatureItem`. Marketplace filters work on dummy data only; no price/condition/sort; Rent price shows "₹50" without period. Details page has no image, seller or action buttons. `ListingCard` image isn't clickable.
+**Still UI-only (don't treat as complete):** Home `SearchBar`, 4 `ActionCard`s (no onClick), `CategoryCard` (links to `/marketplace`, doesn't preselect category), `SaveButton` (local state), `Login` (no validation/backend, no Navbar link), `FeatureItem`, **Create Listing (validates and logs only; nothing is saved or shown in Marketplace; no image upload; no description field)**. Marketplace filters work on dummy data only; no price/condition/sort; Rent price shows "₹50" without period. Create Listing isn't linked from the Navbar (only from Marketplace). Create Listing doesn't use the shared `Input` component (`Input.jsx` never checked for a `name` prop) — possible refactor later.
 
-**Pending polish:** Aurora background (postponed by her); hero Gemini sparkle watermark; dark-mode gaps (Section 2); dead `App.css`; placeholder text on LostFound/NeedBoard/Messages; `index.html` title; Dashboard/details publicly reachable (to be protected after auth).
+**Pending polish:** Aurora background (postponed); hero Gemini sparkle watermark; dark-mode gaps (Section 2); dead `App.css`; placeholder text on LostFound/NeedBoard/Messages; `index.html` title; Dashboard/details/create pages publicly reachable (to be protected after auth).
 
-**Open decisions:** hero card vs edge-to-edge; Layout `py-8` vs `py-4`; Tickets feature (flag on normal listing, "Tickets only" filter, price ≤ original, expiry; travel tickets undecided).
+**Open decisions:** hero card vs edge-to-edge; Layout `py-8` vs `py-4`; **Tickets: which ticket kinds are allowed (college events, movies/concerts, travel) — travel tickets (e.g. name-linked train tickets) undecided; I'm not a lawyer, verify railway rules.**
 
 ---
 
 ## 8. Exact Stopping Point
 
-- Day 11 finished. She asked for this progress file, said Day 12 will be done tomorrow, and that interview answers will come at the end.
-- Last assistant message asked: answer the Day 11 interview questions (now deferred) and choose Day 12 or ending the session. She chose: **Day 12 tomorrow**.
-- No Create Listing code exists: no `CreateListing.jsx`, no `/create-listing` route, no link/button to it.
+- Day 12 finished, committed as one commit and pushed (her statement "ho gaya bhai" after `git push`; she noted she had not made separate Day 12 commits — note: earlier `git status` after Day 11 showed "up to date" and clean, so Days 8–11 were already pushed).
+- She asked for this progress file and said Day 13 starts tomorrow.
+- No ticket code exists yet: no checkbox, no ticket fields, no ticket listings in `listings.js`, no "Tickets only" filter.
 
 ---
 
 ## 9. Roadmap Status & Git
 
 **Roadmap (50 days @ ~2 hrs/day) preserved:**
-- Phase 1 Frontend with dummy data: Day 12 Create Listing form (+ ticket checkbox/fields + validation), Day 13 Lost & Found screens, Day 14 Need Board, Profile, loading/empty/error states, toast, Day 15 polish/leftovers.
-- Phase 2 Backend & Auth (16–22); Phase 3 Marketplace backend (23–29); Phase 4 Lost & Found (30–34); Phase 5 Communication & Tracking (35–39); Phase 6 AI & Trust (40–44); Phase 7 Admin, Security, Deploy (45–50).
+- Phase 1 Frontend with dummy data: **Day 13** ticket checkbox/fields/validation + Lost & Found list, Day 14 Lost & Found report forms/status badges + Need Board UI, Day 15 Profile, loading/empty/error states, toast, polish (Aurora, dark-mode gaps, CategoryCard → preselect category, Rent period label, maybe use shared `Input`).
+- Phase 2 Backend & Auth (Days 16–22): Express, MongoDB Atlas/Mongoose/User schema, register (bcrypt), login (JWT), auth + role middleware, frontend Login/Register + Axios + AuthContext, protected routes + Profile API.
+- Phase 3 Marketplace backend (23–29); Phase 4 Lost & Found (30–34); Phase 5 Socket.IO chat, notifications, LoopBack, Need Board backend (35–39); Phase 6 SmartMatch, AI Listing Assistant, LoopTrust, LoopImpact (40–44); Phase 7 Admin, security, testing, deployment, README/resume/mock interview (45–50).
+- Accounts needed later: MongoDB Atlas (Day 17), Cloudinary (Day 23), AI API key (Day 41), hosting (Day 49). Plan is flexible (may stretch to 55–60 days).
 
-**Changes so far:** Marketplace done before Dashboard (her choice); numbering shifted ~1 day (Marketplace=Day 9, Dashboard=Day 10, Resource Details=Day 11); Dashboard intentionally simplified. Pending Marketplace follow-ups: CategoryCard → preselect category (`useSearchParams`), sort/price/condition filters, "Tickets only", Rent period label, clickable card image.
+**Changes so far:** Marketplace before Dashboard (her choice); numbering shifted ~1 day (Marketplace=9, Dashboard=10, Resource Details=11, Create Listing=12); Dashboard intentionally simplified. Marketplace follow-ups pending: CategoryCard preselect (`useSearchParams`), sort/price/condition filters, "Tickets only", Rent period label, clickable card image.
 
-**Git:** last **verified**: push `beb0e27..76f7ddd main -> main`, "up to date with 'origin/main'", clean tree (end of Day 9). Hash **`76f7ddd`**. Day 10–11 commits/push [UNVERIFIED]. Next session start: ask for `git status` and `git log --oneline -5`; commit/push anything outstanding. Never suggest destructive commands (`reset --hard`, `clean -fd`).
+**Git:** last **fully verified**: Day 11 push — "up to date with 'origin/main'", clean tree. Day 12: local commit existed ("ahead by 1"), push reported done; final status/hash not pasted. Next session start: ask for `git status` and `git log --oneline -5`. Suggest committing after each step (she tends to commit once per day; one commit per day is acceptable). Never suggest destructive commands (`reset --hard`, `clean -fd`, `--force`).
 
 ---
 
-## 10. NEXT TASK — Day 12: Create Listing form (step by step)
+## 10. NEXT TASK — Day 13: Tickets in Create Listing (step by step)
 
-Goal: a `/create-listing` page with a form (dummy only, no backend, nothing saved to `listings.js`) teaching **object state for forms**, selects, conditional fields and validation. Tiny steps; she types the logic.
+Goal: add the Tickets feature to the existing form (a flag on a normal listing, NOT a new category), with validation, then show it in the UI. Small steps; she types the logic.
+
+**Rules decided earlier:** tickets are a checkbox on a normal listing; selling price must be ≤ original (face value) price — anti-scalping, validated on frontend now and on the **backend later**; listing auto-hides after the event date (backend, Day 28); no in-app payment; report button + LoopTrust later; warning text on tickets; no identity/ownership guarantee.
 
 **Before coding:**
-1. `git status` + `git log --oneline -5`; commit/push.
-2. Ask her to paste (one file per code block) `Input.jsx` (to check whether it accepts a `name` prop — handoff says props were label/id/type/placeholder/value/onChange, **no `name`**, which the object-state pattern needs), `Login.jsx` and `Marketplace.jsx` (to resolve the test-`<p>` question).
-3. Quick check of the [UNVERIFIED] items in Section 7.
+1. `git status` + `git log --oneline -5`; commit/push anything outstanding.
+2. Ask her to paste the current `CreateListing.jsx` (one block) and confirm the Marketplace "+ Create Listing" button works.
+3. Ask the open decision: which ticket kinds to allow (events/fests, movies/concerts, travel). Suggestion: add a "Ticket kind" select; for travel, allow only bus/flight or via Need Board, plus a disclaimer (name-linked train tickets not freely transferable). Her choice; record it here.
 
-**Steps (one at a time):**
-1. Concept: what the form will do. Create `src/pages/CreateListing.jsx` stub (heading + subtitle), route `/create-listing` in `App.jsx` (above `path="*"`), and a "+ Create Listing" `<Link>` button on the Marketplace page header (decide Navbar link later). Test.
-2. Object state: `const [form, setForm] = useState({ title: '' })` + one title input with `name="title"` + `handleChange` using `setForm({ ...form, [e.target.name]: e.target.value })`; show `form.title` live to test. Concept: spread operator, computed property key `[e.target.name]`, why one state object instead of one `useState` per field. (Add `name` support to `Input` if needed — small diff.)
-3. Add fields one by one: type `<select>` (Sell/Rent/Lend/Giveaway), category `<select>` from `categories.map`, condition `<select>` (Like new/Excellent/Good/Fair — match values used in `listings.js`), location, price.
-4. Conditional fields: Lend/Giveaway → no price input (price saved as 0); Rent → price with "per day" label; Sell → price. (Conditional rendering revision.)
-5. Validation: `errors` state; title required, price must be a number ≥ 0 when shown, type/category required; show messages under fields; clear on typing. Backend must repeat validation later.
-6. `handleSubmit`: `preventDefault`, validate, then `console.log` the form object (NEVER log passwords) and show a success message; no saving to `listings.js` (no persistence until backend). Optional later: fake image preview only.
-7. Last (planned, can be Day 13): ticket checkbox "This is a ticket" → fields event/route name, date & time, venue, quantity, original price; rule selling price ≤ original price (anti-scalping; backend repeats it).
-8. After each step: test checklist (light + dark, mobile + desktop, console), 2–4 interview questions (added to the bank), commit message suggestion (e.g. `Day 12: CreateListing page and route`).
+**Steps:**
+1. Concept: checkbox state is `checked` (boolean), not `value`. Add `isTicket: false` to `emptyForm`. Add the "This is a ticket" checkbox; update `handleChange` to read `e.target.type === 'checkbox' ? e.target.checked : e.target.value`. Test (checkbox toggles; other fields unaffected; reset works).
+2. Show ticket fields only when `form.isTicket`: event/route name, date & time (`type="datetime-local"`), venue (or source→destination for travel), quantity, original price (face value) — add them to `emptyForm`.
+3. Validation: required ticket fields; quantity integer ≥ 1; original price > 0; **selling price ≤ original price** (use `Number()` on both; for Sell type); show messages; clear on typing; also clear ticket errors when the checkbox is unticked.
+4. Ticket warning text on the form (no in-app payment, meet in a public campus place, verify before paying) — honest copy, no safety guarantee.
+5. Clean `listing` object on submit: include ticket fields only if `isTicket`, numbers converted with `Number()`, `console.log` it (still no saving).
+6. Dummy data: add 1–2 ticket listings to `listings.js` with ticket fields; show a "Ticket" badge on `ListingCard` and ticket info (event, date, venue, quantity, original price) on `ResourceDetails`; add a "Tickets only" toggle/filter on Marketplace.
+7. If time remains: start Lost & Found list page (`LostFound.jsx`, replace placeholder text, dummy `lostFound.js` data, Lost/Found tabs).
+8. After each step: test checklist (light + dark, mobile + desktop, console), 2–4 interview questions (added to the bank), commit message suggestion (e.g. `Day 13: ticket checkbox in Create Listing`).
 
-Concepts expected: object state in forms, spread operator, computed keys, controlled select/inputs revisited, conditional fields, validation and error state, `preventDefault` revisited.
+Concepts expected: checkbox/`checked`, conditional groups of fields, cross-field validation (compare two numbers), `datetime-local`, extending an object state, conditional badges/info, filtering on a boolean flag.
 
 ---
 
 ## 11. Instructions for the Next Chat
 
-- **Language/tone:** Hinglish (Roman script), friendly mentor, "bhai" is fine. Beginner learning MERN while building. If she's frustrated or uses strong words, stay calm, simplify; don't mirror or over-apologise. She sometimes dictates in Hindi (Devanagari) — dictation can be garbled; ask her to restate the key point if unclear. Reply in Hinglish Roman.
-- **Teaching style (very important):** ONE small step at a time. Concept first (simple analogies work: WiFi router for Context, photocopy of a register for `.filter()`), then a small task, then wait for her result. When she says "nahi samajh aa raha", "code tum hi de do" or "blank nahi aa raha", shrink the step, show the exact surrounding code and exactly where to paste, and give the exact line for small edits. For logic, guide her to type it but don't leave her stuck. Boilerplate/styling can be given in full.
-- She tends to paste several files in one block; state **which file** each edit goes in, remind her to check the VS Code tab name, and ask for one file per code block. For errors, ask for the full error text and the full file.
-- Grade answers honestly and kindly. **Interview answers are deferred to the project end by her choice** — still list 2–5 short questions after each concept and add them to the bank in this file; don't nag. Give model answers when she says "nahi pata".
+- **Language/tone:** Hinglish (Roman script), friendly mentor, "bhai" is fine. Beginner learning MERN while building. If she's frustrated or uses strong words, stay calm, simplify; don't mirror or over-apologise. She sometimes dictates in Hindi (Devanagari) — dictation can be garbled; ask her to restate the key point if unclear. Reply in Hinglish Roman. She answers in short lines; accept the idea, then refine precision.
+- **Teaching style (very important):** ONE small step at a time. Concept first (simple analogies work: WiFi router for Context, photocopy of a register for `.filter()`), then a small task, then wait for her result. When she says "nahi samajh aa raha", "kaha karna hai", "kaise hoga", "code tum hi de do" or "blank nahi aa raha": shrink the step, show the surrounding code with markers, and if she's still stuck give the **complete updated file** (she asked for this for `CreateListing.jsx` and it worked well). Boilerplate/styling can be given in full; for logic, guide her first.
+- She often pastes several files in one block or edits in the wrong place; state **which file** each edit goes in, remind her to check the VS Code tab name, ask for one file per code block, and check pasted files for missing lines (e.g. the missing `success` state).
+- Grade honestly and kindly. **Interview answers are deferred to the project end by her choice** — still list 2–10 short questions after each day and add them to the bank in this file; give a model answer when she says "nahi pata" but don't nag.
 - After every change tell her **exactly what to test** (light + dark, mobile + desktop, console errors).
 - Suggest a Git commit message per step; verify push by asking for `git status` output.
-- **Never rebuild from scratch, no whole-file rewrites** unless the file is a small stub or she asks. Ask her to paste the current file before editing.
+- **Never rebuild from scratch; no whole-file rewrites** unless the file is small/new or she asks (she may ask for the full file when confused). Ask her to paste the current file before editing.
 - Don't claim to have run/tested code; you can't see her screen or generate images (she uses Gemini).
-- **Do not repeat completed work:** theme Context, theme-aware hero, logo, Marketplace (all filters), Dashboard basics, Resource Details.
-- **Preserve decisions:** React + Vite (JS), Tailwind CSS v4 (`@theme` tokens brand-50/100/500/600/700, night, night-card; Inter + Poppins via `font-heading`), class-based dark mode on `<html>`, Layout + `Outlet`, dummy data in `src/data/*.js` as **named exports**, 7 PRD-based categories, lucide-react icons, full Tailwind class names (no dynamic building), pattern: keep light class and append `dark:` classes, honest copy (no fake counts/ratings/trust scores/environmental numbers/activity; PRD forbids invented metrics, AI-invented listings, ownership/identity guarantees; don't label non-AI features as AI/SmartMatch).
-- Tickets feature plan (not built): flag on normal listing (not a category), selling price ≤ original price (validate frontend AND backend), auto-hide after event date, no in-app payment, travel-ticket policy undecided.
+- **Do not repeat completed work:** theme Context, theme-aware hero, logo, Marketplace, Dashboard basics, Resource Details, Create Listing basics.
+- **Preserve decisions:** React + Vite (JS), Tailwind CSS v4 (`@theme` tokens brand-50/100/500/600/700, night, night-card; Inter + Poppins via `font-heading`), class-based dark mode on `<html>`, Layout + `Outlet`, dummy data in `src/data/*.js` as **named exports**, 7 PRD-based categories, lucide-react icons, full Tailwind class names (no dynamic building), pattern: keep light class and append `dark:` classes, honest copy (no fake counts/ratings/trust scores/environmental numbers/activity; PRD forbids invented metrics, AI-invented listings, ownership/identity guarantees; don't label non-AI features as AI/SmartMatch; the form says "demo only" until the backend exists).
 - Environment: Windows, VS Code, `C:\Users\ASUS\OneDrive\Desktop\Campus_Loop` (app in `client/`), `localhost:5173`, repo `anjaligupta061/CampusLoop`, branch `main`.
-- Start of next session, in order: (1) brief greeting, (2) `git status` + `git log --oneline -5`, (3) paste `Input.jsx`, `Login.jsx`, `Marketplace.jsx`, (4) begin Day 12 Step 1.
+- Start of next session, in order: (1) brief greeting, (2) `git status` + `git log --oneline -5`, (3) paste `CreateListing.jsx`, (4) confirm Marketplace "+ Create Listing" works and ask the ticket-kinds decision, (5) begin Day 13 Step 1.
 
 ---
 
@@ -190,10 +215,11 @@ Concepts expected: object state in forms, spread operator, computed keys, contro
 | Theme toggle + Context + localStorage | Done |
 | Hero light/dark + logo | Done (logo bg fix [UNVERIFIED]) |
 | Landing page | Done (UI; parts UI-only) |
-| Marketplace (grid, search, type + category filters, empty state) | Done, tested, pushed |
-| Dashboard (stat cards, explore listings, empty-state boxes) | Done, tested; push [UNVERIFIED] |
-| Resource Details (`/marketplace/:id`, not-found, card title link) | Done, tested; push [UNVERIFIED] |
-| Create Listing form | **Next (Day 12) — not started** |
+| Marketplace (grid, search, type + category filters, empty state, Create Listing link) | Done, tested; link test [UNVERIFIED] |
+| Dashboard (stat cards, explore listings, empty-state boxes) | Done, tested |
+| Resource Details (`/marketplace/:id`, not-found, card title link) | Done, tested |
+| Create Listing form (validation, success message, reset, clean object) | **Done, tested, pushed (Day 12); saves nothing (demo)** |
+| Tickets (checkbox, fields, price cap, "Tickets only") | **Next — Day 13, not started** |
 | Lost & Found UI, Need Board, Profile | Not started |
 | Aurora, hero watermark crop, dark-mode gaps, dead `App.css` | Pending |
 | Backend, auth, DB, Socket.IO, AI features, admin, deployment | Not started |
