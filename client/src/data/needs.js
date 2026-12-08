@@ -1,0 +1,38 @@
+export const needs = [
+  {
+    id: 1,
+    title: 'Scientific calculator for 2 days',
+    category: 'Electronics',
+    budget: 100,
+    duration: '2 days',
+    location: 'Hostel B',
+    status: 'Open',
+  },
+  {
+    id: 2,
+    title: 'DBMS textbook for 2 weeks',
+    category: 'Books',
+    budget: 0,
+    duration: '2 weeks',
+    location: 'Library',
+    status: 'Open',
+  },
+  {
+    id: 3,
+    title: 'Badminton racket for the weekend',
+    category: 'Sports',
+    budget: 50,
+    duration: '2 days',
+    location: 'Sports Complex',
+    status: 'Fulfilled',
+  },
+  {
+    id: 4,
+    title: 'Laptop charger (Type-C)',
+    category: 'Electronics',
+    budget: 0,
+    duration: '1 day',
+    location: 'Hostel A',
+    status: 'Open',
+  },
+]
