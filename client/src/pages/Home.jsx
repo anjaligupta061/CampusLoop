@@ -10,7 +10,6 @@ import { listings } from '../data/listings'
 import { Link } from 'react-router-dom'
 import { useContext } from 'react'
 import { ThemeContext } from '../context/ThemeContext'
-import { isDraft } from '@reduxjs/toolkit'
 import heroDarkImg from '../assets/hero_dark.png'
 
 const actions = [
@@ -30,7 +29,6 @@ const features = [
 function Home() {
 
   const { isDark } = useContext(ThemeContext)
-  console.log(isDark)
   
   return (
     

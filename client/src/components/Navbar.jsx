@@ -10,7 +10,7 @@ const links = [
   { to: '/lost-found', label: 'Lost & Found' },
   { to: '/need-board', label: 'Need Board' },
   { to: '/messages', label: 'Messages' },
-  { to: '/profile', label: 'Profile'},
+  { to: '/profile', label: 'Profile' },
 ]
 
 function Navbar() {
@@ -44,13 +44,13 @@ function Navbar() {
         <ThemeToggle />
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className='text-2xl md:hidden'
+          className="text-2xl text-gray-700 dark:text-gray-200 md:hidden"
         >
           {isOpen ? '✕' : '☰'}
         </button>
       </nav>
       {isOpen && (
-        <ul className="flex flex-col gap-3 border-t border-brand-100 px-4 py-3 md:hidden">
+        <ul className="flex flex-col gap-3 border-t border-brand-100 bg-white px-4 py-3 dark:border-white/10 dark:bg-night-card md:hidden">
           {links.map((link) => (
             <li key={link.to}>
               <NavLink
@@ -58,7 +58,9 @@ function Navbar() {
                 end={link.to === '/'}
                 onClick={() => setIsOpen(false)}
                 className={({ isActive }) =>
-                  isActive ? 'font-semibold text-brand-600' : 'text-gray-600'
+                  isActive
+                    ? 'font-semibold text-brand-600'
+                    : 'text-gray-600 dark:text-gray-300'
                 }
               >
                 {link.label}
