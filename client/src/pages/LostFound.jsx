@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { lostFoundReports } from '../data/lostFound'
 
 const types = ['All', 'Lost', 'Found']
@@ -21,12 +22,22 @@ function LostFound() {
 
   return (
     <div>
-      <h1 className="font-heading text-3xl font-bold text-gray-900 dark:text-white">
-        Lost & Found
-      </h1>
-      <p className="mt-2 text-gray-600 dark:text-gray-300">
-        Browse lost and found items on campus.
-      </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-3xl font-bold text-gray-900 dark:text-white">
+            Lost & Found
+          </h1>
+          <p className="mt-2 text-gray-600 dark:text-gray-300">
+            Browse lost and found items on campus.
+          </p>
+        </div>
+        <Link
+          to="/report-lost-found"
+          className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+        >
+          + Report Item
+        </Link>
+      </div>
 
       <input
         type="text"

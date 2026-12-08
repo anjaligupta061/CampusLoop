@@ -11,6 +11,7 @@ import Login from './pages/Login'
 import DashBoard from './pages/Dashboard'
 import ResourceDetails from './pages/ResourceDetails'
 import CreateListing from './pages/CreateListing'
+import ReportLostFound from './pages/ReportLostFound'
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
         <Route path="/messages" element={<Messages />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/report-lost-found" element={<ReportLostFound />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
