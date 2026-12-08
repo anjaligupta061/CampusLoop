@@ -19,7 +19,7 @@ function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
-        <Route path='/dashboard' element={<DashBoard />} />
+        <Route path="/dashboard" element={<DashBoard />} />
         <Route path="/marketplace" element={<Marketplace />} />
         <Route path="/marketplace/:id" element={<ResourceDetails />} />
         <Route path="/create-listing" element={<CreateListing />} />
