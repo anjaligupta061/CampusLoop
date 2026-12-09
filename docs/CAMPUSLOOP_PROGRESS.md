@@ -1,236 +1,219 @@
 # CAMPUSLOOP — PROGRESS & SESSION HANDOFF
 
-> Last updated: 7 December 2026 (end of Day 14, partway through the Report Lost/Found form)
+> Last updated: 8 December 2026 (end of Day 16; frontend phase effectively finished; Day 17 = backend start)
 > Companion docs: `CAMPUSLOOP_MASTER_HANDOFF.md` (history Day 1 → mid-Day 8), `PROJECT_CONTEXT.md`, PRD v3.0.
-> Labels: **[VERIFIED]** = seen in source/pasted by Anjali/terminal output, or confirmed by her in chat. **[REPORTED]** = she said "done" but the final code/output was not pasted. **[UNVERIFIED]** = instructed but never confirmed. **[OPEN]** = undecided.
+> Labels: **[VERIFIED]** = seen in pasted code/terminal output, or confirmed by Anjali in chat. **[REPORTED]** = she said "done" but the final code/output was not pasted. **[UNVERIFIED]** = instructed but never confirmed. **[OPEN]** = undecided.
 
 ---
 
 ## 1. Current Status
 
 - **Project:** CampusLoop (MERN campus resource-sharing platform), Anjali's main resume project, built in mentor mode.
-- **Phase:** Phase 1 — Frontend with dummy data. Backend not started.
-- **Done:** Days 1–8 (foundation, routing, theme, components, landing), Day 9 Marketplace, Day 10 Dashboard, Day 11 Resource Details, Day 12 Create Listing form, **Day 13 Lost & Found list page** (she reported every step done).
-- **In progress:** **Day 14 — Report Lost/Found form** (`/report-lost-found`). Steps 1–3 done; **Step 4 (inputs) was assigned but NOT started/reported.**
-- **Overall:** ~13.5 of the planned 50 days. Backend and most remaining pages still to do.
-- **Tickets feature: CANCELLED by Anjali on 7 Dec 2026** ("tickets wala feature rehne doh"). Removed from roadmap entirely (see Section 9).
+- **Phase:** Phase 1 (Frontend with dummy data) is essentially complete. **Backend not started.**
+- **Done:** Days 1–8 (foundation, theme, landing), Day 9 Marketplace, Day 10 Dashboard, Day 11 Resource Details, Day 12 Create Listing form, **Day 13 Lost & Found list, Day 14 Report Lost/Found form, Day 15 Need Board + Post Need form, Day 16 Profile + polish** (all reported done by her; commits verified, see Section 9).
+- **Next:** **Day 17 — Backend start** (see Section 10). She decided: "aaj frontend ka bacha kaam nipta do, kal se backend."
+- **Overall:** ~16 of the planned 50 days (plan is flexible, may stretch to 55–60).
+- **Tickets feature: CANCELLED** (7 Dec 2026), removed from the project entirely. Do not bring it back.
 
 ---
 
 ## 2. Codebase Verification History
 
-- Early: `CampusLoop_Full_Source.txt` verified (Theme Context, React 19, Vite 8, react-router-dom 7, Tailwind 4 via `@tailwindcss/vite`, lucide-react). Historical commit `c5e3aff` (Day 8).
-- Pasted in earlier sessions: `Navbar.jsx`, `App.jsx` (start of Day 10), `Dashboard.jsx`, `ListingCard.jsx`, `CreateListing.jsx`, `Marketplace.jsx`.
-- **Pasted this session [VERIFIED]:** full `CreateListing.jsx` (final Day 12 version: has `success` state, validation, `emptyForm` outside component; only issue is mixed indentation, cosmetic; `Shift + Alt + F` formats it) and the original placeholder `LostFound.jsx` (before Day 13 edits).
-- **Not seen after this session's edits:** the final `LostFound.jsx`, `lostFound.js`, `ReportLostFound.jsx`, and `App.jsx` (route edit). Their contents are known only from code the mentor supplied and her "done" messages.
+- Early: `CampusLoop_Full_Source.txt` verified (Theme Context, React 19, Vite 8, react-router-dom 7, Tailwind 4 via `@tailwindcss/vite`, lucide-react).
+- Pasted and seen this session [VERIFIED]: `CreateListing.jsx` (final Day 12), `Profile.jsx`/`Messages.jsx`/`LostFound.jsx`/`NeedBoard.jsx` placeholders (before edits), `App.jsx` (routes below), `Dashboard.jsx`, `NotFound.jsx`, `Marketplace.jsx` (before Step 3 edits), `Navbar.jsx`, `ListingCard.jsx`, `Button.jsx`, `CategoryCard.jsx`, `Home.jsx`, `ResourceDetails.jsx`, `index.html`.
+- **Routes in `App.jsx` [VERIFIED as pasted, before the Dashboard rename]:** `/`, `/dashboard`, `/marketplace`, `/marketplace/:id`, `/create-listing`, `/lost-found`, `/need-board`, `/messages`, `/profile`, `/login`, `/report-lost-found`, `/post-need`, `*` (NotFound). All under `<Route element={<Layout />}>`.
+- **Not seen after edits (known only from code the mentor supplied + her "done"):** final `LostFound.jsx`, `lostFound.js`, `ReportLostFound.jsx`, `needs.js`, `NeedBoard.jsx`, `PostNeed.jsx`, `user.js`, `Profile.jsx`, `Messages.jsx`, and the edited versions of the polish files.
+- **Stray import found in `Home.jsx`:** `import { isDraft } from '@reduxjs/toolkit'` (accidental VS Code auto-import, unused). Redux is not part of this project. Removal instructed, not confirmed. Also check `client/package.json` for an unintended `@reduxjs/toolkit` dependency [UNVERIFIED].
 
 Old discrepancy list status:
 | Finding | Status |
 |---|---|
-| Categories grid `lg:grid-cols-6` for 7 categories | Fixed |
-| Duplicate `@import "tailwindcss"` in `index.css` | Fixed |
-| Unused `use` import in `Login.jsx` | Fixed |
-| `listings.js` Lend/Rent prices | Fixed (Lend 0, Rent 50; period not shown on card) |
-| `App.css` imported nowhere (dead file) | Not touched |
-| Dark-mode gaps: `ListingCard` type badge no light-mode colours; mobile menu in `Navbar.jsx`, `NotFound.jsx`, `Profile.jsx`, `Button` secondary; `Marketplace.jsx` h1 is `text-brand-600` only | Not touched (the Lost & Found h1 was fixed in Day 13) |
-| Placeholder text "Landing page yahan banega." | **Removed from LostFound [REPORTED]**; still in NeedBoard/Messages |
-| `index.html` title "client", default favicon | Not touched |
+| `DashBoard` vs `Dashboard` naming | Fixed in `App.jsx` (import + route) [REPORTED] |
+| Dark-mode gaps (NotFound, Marketplace h1, Navbar mobile menu, ListingCard badge/text, Button secondary) | Fixed [REPORTED] |
+| Rent price without period | Fixed: `₹N/day` in `ListingCard` and `ResourceDetails` [REPORTED] |
+| `CategoryCard` doesn't preselect category | Implemented via `?category=` + `useSearchParams` [REPORTED]; typo `useSe` error appeared, fix instructed, **not confirmed** |
+| Placeholder text "Landing page yahan banega." | Removed from LostFound, NeedBoard, Messages [REPORTED]; check all pages once |
+| `index.html` title "client" + default favicon | Title/favicon edit instructed [UNVERIFIED] |
+| `console.log(isDark)` in `Home.jsx` | Removal instructed [UNVERIFIED] |
+| `App.css` dead file | Not touched |
 | `docs/` nested duplicate "Continuity Pack" | Not touched |
-| `Marketplace.jsx` default import `listings` vs named export | Fix instructed in Day 12; whether `listings.js` still has a leftover `export default` is [UNVERIFIED] |
+| `listings.js` possible leftover `export default` | [UNVERIFIED] |
+| Mixed indentation in `CreateListing.jsx`, `Dashboard.jsx`, `ResourceDetails.jsx` (fixed there) | Cosmetic; `Shift + Alt + F` |
 
 ---
 
 ## 3. Everything Completed
 
-### Days 8–12 (tested earlier, unchanged)
-- **Day 8 wrap-up:** theme-aware hero (`isDark` from `ThemeContext`), logo in Navbar.
-- **Day 9 Marketplace:** grid, controlled search (`.filter` + `.includes` + `.toLowerCase`), empty state, type buttons, category `<select>` via `categories.map`, combined filters with `&&`.
-- **Day 10 Dashboard:** `Dashboard.jsx`, `StatCard.jsx`, `/dashboard` route + Navbar `links` array, stat cards computed from `listings`, "Explore listings" (`slice(0,3)`), honest empty-state boxes.
-- **Day 11 Resource Details:** `/marketplace/:id`, `useParams`, `.find()` with `Number(id)`, not-found early return, `priceText` logic, `ListingCard` title is a `<Link>`.
-- **Day 12 Create Listing:** object state `form`, `emptyForm` outside component, generic `handleChange` with `[name]: value`, `errors` state cleared on typing, `handleSubmit` with `preventDefault` + `newErrors` + `Object.keys(newErrors).length === 0`, clean `listing` object with `Number(price)`, `console.log`, success message ("Form submitted! (Demo only...)"), reset to `emptyForm`. Price shown only for Sell/Rent. Nothing is saved.
+### Days 8–12 (tested earlier)
+Theme-aware hero + logo; Marketplace (search, type buttons, category select, combined filters, empty state); Dashboard (`StatCard`, computed stats, honest empty boxes); Resource Details (`/marketplace/:id`, `useParams`, `.find()`, not-found early return, `priceText`); Create Listing (object state, `emptyForm`, generic `handleChange`, `errors`, `handleSubmit`, `Number(price)`, success + reset; saves nothing).
 
-### Session start verification (7 Dec 2026) [VERIFIED by her terminal paste]
-`git status`: branch `main`, up to date with `origin/main`, working tree clean. `git log --oneline -5`:
-- `a3a0a1b` (HEAD -> main, origin/main) Update progress handoff after Day 12
-- `66c4f03` Day 12: Create Listing form with validation
-- `8058456` Day 11: Resource Details page, dynamic route and card title link
-- `e8c2602` Day 10: empty states for upcoming returns and recent activity
-- `76f7ddd` Day 9: category filter on Marketplace
+### Day 13 — Lost & Found list [REPORTED]
+- `client/src/data/lostFound.js`: `export const lostFoundReports`, 5 dummy reports `{ id, title, type 'Lost'|'Found', category, location, date 'YYYY-MM-DD', status }` (3 Lost, 2 Found; statuses Open/Resolved/Returned; no sensitive details).
+- `LostFound.jsx`: card grid with `.map` + `key`, `types` array + `selectedType` tabs, `statusStyles` lookup object (`statusStyles[report.status]`), ternary empty state, `search` state; filter `(selectedType === 'All' || report.type === selectedType) && title.toLowerCase().includes(search.toLowerCase())`.
 
-### Day 13 — Lost & Found list page (steps reported done by her; final code not pasted)
-1. **Data file** `client/src/data/lostFound.js`: `export const lostFoundReports` (named export), 5 dummy reports with fields `id, title, type ('Lost'|'Found'), category, location, date ('YYYY-MM-DD'), status`. Content: 1 Black Casio Calculator Lost/Electronics/Open; 2 Blue Water Bottle Found/Other/Open; 3 DBMS Notebook Lost/Books/Resolved; 4 Grey Hoodie Found/Clothing/Returned; 5 Black Gel Pen Set Lost/Stationery/Open. Category names match `categories.js`. No sensitive details (e.g. serial numbers) in Found items, per PRD privacy rule. No `description` or `image` field yet.
-2. **`LostFound.jsx`** (placeholder replaced): named import of `lostFoundReports`; card grid via `.map` with `key={report.id}` (grid `sm:grid-cols-2 lg:grid-cols-3`); card shows title, "type · category", location, date, status badge; heading now `text-gray-900 dark:text-white`.
-3. **Type tabs:** `const types = ['All', 'Lost', 'Found']` outside component; `selectedType` state (default `'All'`); buttons via `types.map` with `onClick={() => setSelectedType(t)}`; selected button `bg-brand-600 text-white`.
-4. **Status badges:** `statusStyles` lookup object outside component (`Open` green, `Resolved` blue, `Returned` purple, each with `dark:` classes, full class names); used as `statusStyles[report.status]`.
-5. **Empty state:** ternary on `filteredReports.length === 0` → "No reports found." else grid. Tested by her via the search text "xyz" (no temporary hack needed).
-6. **Search:** `search` state; controlled input; filter is `(selectedType === 'All' || report.type === selectedType) && report.title.toLowerCase().includes(search.toLowerCase())`.
-7. **Honest scope:** cards are not clickable, no claims, no category/location/date filters, no images, no details page; data is dummy only.
+### Day 14 — Report Lost/Found form [REPORTED]
+- Decision (hers): separate page **`/report-lost-found`** (Option A), "+ Report Item" `<Link>` on Lost & Found.
+- `ReportLostFound.jsx`: `emptyForm {title, type:'Lost', category, location, date}`, `form`/`errors`/`success` states, generic `handleChange` that clears that field's error, `handleSubmit` (`preventDefault`, `setSuccess(false)`, `newErrors`, valid if `Object.keys(newErrors).length === 0`), on valid `const report = { ...form, status: 'Open' }`, `console.log`, success message ("Report submitted! (Demo only...)"), reset. `status` is added by code, not a form field. Nothing saved.
+- Step 7 "← Back to Lost & Found" link: instructed; whether she added it is [UNVERIFIED].
 
-### Day 14 — Report Lost/Found form (in progress)
-- **Step 1 (planning, done):** form fields `title` (text, required), `type` (select Lost/Found, default `'Lost'`), `category` (select from `categories.map`, required), `location` (text, required), `date` (`type="date"`, required). `status` is NOT a form field; on submit the code adds `status: 'Open'` (new reports always start Open).
-- **Decision (hers): Option A** — separate page `/report-lost-found` (not inside `LostFound.jsx`), reached via a "+ Report Item" button on the Lost & Found page.
-- **Step 2 (setup) [REPORTED, not explicitly confirmed tested]:** she asked for code and then moved to Step 3. Given to her: new `ReportLostFound.jsx` (heading "Report an Item"), `import ReportLostFound from './pages/ReportLostFound'` + `<Route path="/report-lost-found" element={<ReportLostFound />} />` in `App.jsx` above `path="*"` (the mentor did not see `App.jsx`, so gave only 2 edits), and a full replacement `LostFound.jsx` with the flex header row and `<Link to="/report-lost-found">+ Report Item</Link>`. **Whether the `App.jsx` edits and the button work was not confirmed.**
-- **Step 3 (state + handler) [REPORTED done]:** `ReportLostFound.jsx` has `import { useState }`, `import { categories }` (not yet used, may show an "unused" warning), `emptyForm = { title: '', type: 'Lost', category: '', location: '', date: '' }` outside the component, `const [form, setForm] = useState(emptyForm)`, and `handleChange(e)` with `const { name, value } = e.target; setForm({ ...form, [name]: value })`. The page still shows only heading + paragraph (no form UI yet).
-- **Step 4 (inputs): assigned, NOT done/reported.** She had not started it when the session ended.
+### Day 15 — Need Board [REPORTED]
+- `client/src/data/needs.js`: `export const needs`, 4 dummy needs `{ id, title, category, budget, duration, location, status 'Open'|'Fulfilled' }` (`budget: 0` = "Budget not set", no fake prices).
+- `NeedBoard.jsx`: search + cards + `statusStyles` (Open green, Fulfilled blue) + empty state + "+ Post Need" link.
+- `PostNeed.jsx` at **`/post-need`**: fields title, category, budget (optional), duration (text), location; budget valid if empty or `Number > 0`; submit builds `{ ...form, budget: form.budget === '' ? 0 : Number(form.budget), status: 'Open' }`; success + reset; back link to `/need-board`. Nothing saved. Button issue (missing `NeedBoard.jsx` edit) was found and fixed.
+
+### Day 16 — Profile + polish
+- `client/src/data/user.js`: `export const currentUser = { name, email, college, location }` (dummy; she should keep the email fake since it goes to GitHub).
+- `Profile.jsx`: avatar initial (`charAt(0).toUpperCase()`), name/email/college/location card, `emptySections` array (My listings, Borrowing history) rendered via `.map` as honest dashed empty boxes, "Demo profile" note. No trust score/ratings.
+- `Dashboard` naming: `App.jsx` import changed from `DashBoard` to `Dashboard` [REPORTED]. `Dashboard.jsx` file and function were already correct.
+- Dark-mode fixes [REPORTED]: `NotFound.jsx` (English copy + `dark:`), `Marketplace.jsx` h1, `Navbar.jsx` (mobile menu bg/border/links, toggle button colour), `ListingCard.jsx` (type badge light colours, text colours), `Button.jsx` (secondary dark variant).
+- `CategoryCard.jsx`: link is `/marketplace?category=${encodeURIComponent(name)}`; `Marketplace.jsx` uses `useSearchParams` and `searchParams.get('category') || 'All'` as initial state [REPORTED; see typo bug below].
+- Rent label: `else if (type === 'Rent') priceText = \`₹${price}/day\`` placed after the Free/undefined checks [REPORTED].
+- `Messages.jsx`: honest UI shell (Conversations panel "No conversations yet." + dashed "Select a conversation" panel, `md:grid-cols-3`), no fake chats [REPORTED].
+- `index.html`: title → "CampusLoop | One Campus. Shared Resources. Your Loop."; favicon → copy `src/assets/logo.png` to `client/public/favicon.png` and point `<link rel="icon" type="image/png" href="/favicon.png">` [UNVERIFIED].
 
 ---
 
-## 4. Files Created / Modified / Deleted (this session, Days 13–14)
+## 4. Files Created / Modified / Deleted (Days 13–16)
 
-**Created:**
-- `client/src/data/lostFound.js` (Day 13)
-- `client/src/pages/ReportLostFound.jsx` (Day 14)
+**Created:** `client/src/data/lostFound.js`, `client/src/pages/ReportLostFound.jsx`, `client/src/data/needs.js`, `client/src/pages/PostNeed.jsx`, `client/src/data/user.js`, `client/public/favicon.png` [UNVERIFIED].
 
-**Modified:**
-- `client/src/pages/LostFound.jsx` (Day 13: list, tabs, badges, empty state, search; Day 14: header flex row + "+ Report Item" link) [REPORTED]
-- `client/src/App.jsx` (Day 14: import + `/report-lost-found` route) [UNVERIFIED, edits instructed, not seen]
-- `docs/CAMPUSLOOP_PROGRESS.md` (this file)
+**Modified:** `client/src/pages/LostFound.jsx`, `client/src/pages/NeedBoard.jsx`, `client/src/pages/Profile.jsx`, `client/src/pages/Messages.jsx`, `client/src/pages/NotFound.jsx`, `client/src/pages/Marketplace.jsx`, `client/src/pages/ResourceDetails.jsx`, `client/src/components/Navbar.jsx`, `client/src/components/ListingCard.jsx`, `client/src/components/Button.jsx`, `client/src/components/CategoryCard.jsx`, `client/src/App.jsx`, `client/index.html` [UNVERIFIED], `client/src/pages/Home.jsx` (cleanup) [UNVERIFIED], `docs/CAMPUSLOOP_PROGRESS.md`.
 
-**Deleted:** none.
-
-Earlier days' files are listed in the previous version of this file and are unchanged (Dashboard, StatCard, ResourceDetails, CreateListing, Marketplace, ListingCard, Navbar, etc.).
+**Deleted:** none (dead `client/src/App.css` still exists).
 
 ---
 
 ## 5. Concepts Learned
 
-Earlier (Days 1–12): `useContext`, mobile-first breakpoints, `key`, `slice`, `.filter()` (new array, no mutation), `.includes()`/`.toLowerCase()`, derived state, multiple `useState`, `&&`/`||` with parentheses, conditional rendering, empty states, controlled `<select>`, single source of truth, adding a page = component + `<Route>` + link, reusable components, default vs named exports, dynamic route `:id`, `useParams`, `.find()` vs `.filter()`, `Number(id)`, early return, `<Link>` vs `<a>`, object state for forms, spread + computed key, `setState` replaces not merges, input values are strings, select placeholder `value=""`, validation with `newErrors`, `preventDefault`, clearing errors on typing, frontend validation is UX and backend must repeat it, `emptyForm` outside component.
+Earlier (Days 1–12): context/theme, breakpoints, `key`, `.filter()`, `.includes()`/`.toLowerCase()`, derived state, `&&`/`||` with brackets, conditional rendering, empty states, controlled inputs/selects, default vs named exports, dynamic routes + `useParams`, `.find()`, `<Link>` vs `<a>`, object state for forms, spread + computed key, `setState` replaces, input values are strings, select placeholder `value=""`, validation with `newErrors`, `preventDefault`, clearing errors on typing, frontend validation is UX and backend must repeat it, `emptyForm` outside component.
 
-Day 13 (practiced / newly applied):
-- Reusing the Marketplace pattern in a new module (state + `.filter()` + buttons + search): applied independently in concept, though she usually asked for the full code.
-- **Lookup object for styling** (`statusStyles[report.status]`, bracket notation instead of long `if/else`).
-- **Constants outside the component** (`types`, `statusStyles`).
-- **Ternary with JSX for empty state** (`cond ? (<p/>) : (<div/>)`).
-- **Two filter conditions combined with `&&`** (tab AND search), with brackets around the `||` part.
-- Lost & Found is a separate module → separate data file `lostFound.js` (not `listings.js`).
-- PRD privacy rule: don't put sensitive identifying info in public Found reports.
-- `key` identifies each list item uniquely (she answered this correctly).
-- Reading git output: "modified" (tracked file changed) vs "untracked" (new file); the `:` at the end of `git log` is the pager, press `q`.
-
-Day 14:
-- Planning a form from the data shape (form fields vs fields the system adds, e.g. `status`).
-- `type="date"` gives a `'YYYY-MM-DD'` string (matches the data format).
-- Reusing `emptyForm` + generic `handleChange` in a second form (Step 3).
+Days 13–16 (mostly applied by pattern reuse; she usually asked for the full code):
+- Reusing one pattern across modules (tabs + search + `.filter()`; object-state forms three times: Create Listing, Report, Post Need).
+- Lookup object for UI variants (`statusStyles[status]`, bracket notation).
+- Constants outside the component (`types`, `statusStyles`, `emptySections`, `emptyForm`).
+- Ternary-with-JSX empty state; two filter conditions combined with `&&`.
+- `type="date"` returns `'YYYY-MM-DD'`.
+- Optional field validation (`form.budget !== '' && Number(...) <= 0`), converting empty to `0`.
+- Fields the system adds vs fields the user fills (`status: 'Open'`).
+- Separate modules → separate data files; PRD privacy rule for Found items.
+- Dummy "current user" object vs array (`currentUser.name` vs `.map`).
+- Avatar initial with `charAt(0)`.
+- Query strings: `useSearchParams`, `searchParams.get('x') || default`, `encodeURIComponent` for spaces.
+- `if / else if` order matters (Free before Rent).
+- Light + `dark:` class pairs: a `dark:` class alone is not enough.
+- Honest UI shells (no fake chats/metrics).
+- Reading errors: `useSe` import typo → "does not provide an export named...".
+- Git: "modified" vs "untracked"; `q` exits the pager; OneDrive `Deletion of directory '.git/objects/xx' failed` is a harmless cleanup failure (answer `n`); "LF will be replaced by CRLF" is a harmless Windows warning.
+- Windows is case-insensitive: renaming `DashBoard` ↔ `Dashboard` needs care (here only the import name was wrong).
 
 ---
 
 ## 6. Interview Question Bank (answers deferred by choice)
 
-**Anjali's decision (21 Nov 2026):** she answers ALL interview questions together **at the end of the project**, not daily. Don't pressure her; keep adding each day's questions here; at the end run a mock interview through this bank with model answers.
+**Anjali's decision (21 Nov 2026):** she answers ALL interview questions together **at the end of the project**. Don't pressure her; keep adding questions; at the end run a mock interview with model answers.
 
-Answered in chat and graded (cumulative): shared `listings` array benefit; `.filter()`; `&&` + brackets; blank screen / empty-state UX; `e.target.value`; `.toLowerCase()`; `||` short-circuit; `slice(0,2)`; `StatCard` value changes with data; `useParams` id is a string; why no fake entries in empty boxes; `<Link>` vs `<a>` (twice); route without `:id`; `...form` removed (half right); category dropdown auto-updates (refined); price shown with quotes (refined); `Number()` on price; **Day 13: why `key={report.id}` → "uniquely identify" (correct)**.
+Answered and graded so far (cumulative): shared `listings` array benefit; `.filter()`; `&&` + brackets; empty-state UX; `e.target.value`; `.toLowerCase()`; `||` short-circuit; `slice(0,2)`; `StatCard` changes with data; `useParams` id is a string; no fake entries in empty boxes; `<Link>` vs `<a>` (twice); route without `:id`; `...form` removed (half right); category dropdown (refined); price quotes (refined); `Number()` on price; **Day 13: `key={report.id}` → "uniquely identify" (correct)**.
 
-**Pending (unanswered, revisit at the end):**
-- Day 8: How does the hero image change with theme? `listings.slice(0,4).map(...)`? Why gradient `md:`-only? `lg:` and `key`?
-- Day 9: Why isn't `filteredListings` in `useState`? Option `value` must match the data field — why? Does `.filter()` mutate?
-- Day 10: default vs named import braces; why `StatCard` is reusable; why "Free items" count isn't state; why one added line in `links` updates both menus.
-- Day 11: What is `:id`, what does `useParams()` return? `.find()` vs `.filter()`? Why `Number(id)`? Why the early return? `priceText` outside JSX?
-- Day 12: why one object state for the form; explain `setForm({ ...form, [e.target.name]: e.target.value })`; what if `...form` is removed; input values are strings (what to do before comparing); why select `value=""` placeholder; why backend validation again; why `emptyForm` outside component; why build a new `listing` object on submit; how one `handleChange` serves all fields; why clear an error when the user types.
-- **Day 13 (new):**
-  1. Why `filteredReports` isn't in `useState` (derived from `selectedType` + `search`).
-  2. Why `onClick={() => setSelectedType(t)}` and not `onClick={setSelectedType(t)}`.
-  3. Why `statusStyles[report.status]` with square brackets (not `statusStyles.report.status`)?
-  4. Why `.toLowerCase()` on both `report.title` and `search`?
-  5. Why is an empty state needed; what is wrong with a blank screen?
-  6. How do tabs and search work together (`&&` and the brackets around `||`)?
-  7. Why must `type`/`status` spelling and capital letters match exactly between data and code?
-  8. Why is Lost & Found data in its own file/module instead of `listings.js`?
-- **Day 14 (new):**
-  1. `<Link>` vs `<a>` and why `<Link>` for "+ Report Item".
-  2. Why `emptyForm` is outside the component.
-  3. Why `name="title"` is required on each input (what `handleChange` learns from it).
-  4. Why is `status` not a form field (added by code on submit)?
-- Resume-worthy talking points so far: single source of truth for data, derived data not state, honest UI without fake metrics, dynamic routes, reusable components, controlled forms with generic handler, lookup objects for UI variants, combined filters, validation (frontend + planned backend), modules kept separate (Marketplace vs Lost & Found).
+**Pending (revisit at the end):**
+- Days 8–12: same lists as before (hero theme image, `slice(0,4)`, `lg:`/`key`; `filteredListings` not in state, option `value` match, `.filter()` mutation; named vs default imports, reusable `StatCard`, derived counts, `links` array; `:id`/`useParams`/`.find()`/`Number(id)`/early return/`priceText`; Day 12 form questions: object state, spread + `[name]`, `...form` removed, string values, `value=""` placeholder, backend re-validation, `emptyForm` outside, new `listing` object, one `handleChange`, clearing errors).
+- **Day 13:** why `filteredReports` isn't state; `onClick={() => setSelectedType(t)}` vs `onClick={setSelectedType(t)}`; `statusStyles[report.status]` brackets; `.toLowerCase()` both sides; why empty state; tabs + search with `&&` and brackets; `type`/`status` spelling must match; why Lost & Found has its own data file.
+- **Day 14:** `<Link>` vs `<a>` for "+ Report Item"; why `emptyForm` is outside; why `name="title"` is required; why `status` isn't a form field; what happens without `e.preventDefault()`; what `setErrors({ ...errors, [name]: '' })` does; meaning of `Object.keys(newErrors).length === 0`.
+- **Day 15:** why `form.budget !== ''` for optional budget; why budget `0` shows "Budget not set" not "₹0"; why `Number()` on submit; what is the same across the three forms.
+- **Day 16:** `currentUser` object vs `listings` array (when `.map()`); why array + `.map()` for the two Profile boxes; why `searchParams.get('category') || 'All'`; why `encodeURIComponent`; why `if / else if` order matters in `priceText`; why `dark:` classes need light-mode counterparts; why Messages has no fake chats; why favicon lives in `public/`.
+- Resume talking points: single source of truth, derived data not state, honest UI without fake metrics, dynamic routes, query-string filters, reusable components, controlled forms with generic handler, lookup objects, combined filters, frontend + planned backend validation, separate modules.
 
 ---
 
 ## 7. Bugs, Errors, Unfinished
 
-**Bugs (all resolved, earlier):** `categories.js` overwritten by paste (Day 9); `import { ListingCard }` with braces (Day 10); `success is not defined` (Day 12). **No new bugs were reported in Days 13–14.**
+**Bugs this session:**
+- `Uncaught SyntaxError ... does not provide an export named 'useSe'` in `Marketplace.jsx:3` (incomplete `useSearchParams` import). Fix given (`import { Link, useSearchParams } from 'react-router-dom'`). **Whether she fixed and saved it before commit `ac9a761` is [UNVERIFIED]** (working tree was clean, so whatever was on disk is committed). Verify by opening Marketplace and clicking a Home category card.
+- NeedBoard "+ Post Need" button missing: `NeedBoard.jsx` edits hadn't been applied; fixed with the full file.
+- OneDrive: `Deletion of directory '.git/objects/00' failed. Should I try again? (y/n)` after commit. Harmless; answer `n`. Project folder is inside OneDrive (see Open decisions).
+- Pattern: every `git commit` this session reported "nothing to commit, working tree clean" while `git push` still pushed new commits, meaning the commits were already created before the mentor's command ran. Final state was correct each time.
 
-**Pattern to watch:** she sometimes pastes several files in one block or edits in the wrong place. Ask for one file per code block, state which file each edit belongs to, and when she's stuck give the full file (she now asks "code do" at nearly every step).
+**Unverified items to check at the start of next session:**
+1. `Marketplace.jsx` `useSearchParams` typo fixed and saved; category preselect works.
+2. `Home.jsx`: `isDraft` import and `console.log(isDark)` removed; check `package.json` for `@reduxjs/toolkit`.
+3. `index.html` title and `public/favicon.png` link working.
+4. Marketplace "+ Create Listing" button and Lost & Found "+ Report Item" button (pending since Day 12 / Day 14).
+5. Back link on `ReportLostFound.jsx`; `listings.js` default-export leftover.
+6. No page still shows "Landing page yahan banega."
 
-**Unverified:**
-- **Day 13 commit/push:** commit commands were given (`git add .`, `git commit -m "Day 13: Lost & Found list with tabs, search, status badges and empty state"`, `git push`). Her pre-commit `git status` was [VERIFIED] (modified `LostFound.jsx`, untracked `lostFound.js`), but **she never pasted the commit/push result or `git log`.** Treat the Day 13 commit and push as unverified.
-- Day 14 Steps 2–3 work (route, "+ Report Item" button, `App.jsx` edit) was reported only via "step 3" / "done".
-- Marketplace "+ Create Listing" button test (pending since Day 12; she was reminded again).
-- `listings.js` default-export leftover; `console.log(isDark)` removed from `Home.jsx`; logo background fix in dark mode; `DashBoard` → `Dashboard` rename.
+**Still UI-only (don't treat as complete):** Home `SearchBar`, `ActionCard`s (no onClick), `SaveButton` (local state), `Login` (no validation/backend, no Navbar link), no Register page, no Notifications page. Create Listing / Report / Post Need forms validate and `console.log` only; **nothing is saved or shown in lists.** Marketplace has no price/condition/sort filters; no images/descriptions; Lost & Found and Need Board cards aren't clickable (no details pages, claims, responses); Profile and Dashboard show no real user data; Messages is a shell. Pages are publicly reachable (protect after auth).
 
-**Uncommitted work likely exists:** all Day 14 edits (Steps 2–3) are not committed, and Day 13 may not be.
+**Optional frontend polish left (can wait):** Marketplace price/condition/sort, Lost & Found details page, clickable listing image, Aurora background, hero watermark crop, loading/error states + toast (better with backend), delete dead `App.css`, format mixed indentation.
 
-**Still UI-only (don't treat as complete):** Home `SearchBar`, 4 `ActionCard`s, `CategoryCard` (doesn't preselect category), `SaveButton` (local state), `Login` (no validation/backend, no Navbar link), `FeatureItem`, Create Listing (validates + logs only, nothing saved, no image/description, not in Navbar), Marketplace (dummy data, no price/condition/sort, Rent shows "₹50" without period), **Lost & Found (list/search/tabs on dummy data only; cards not clickable; no claims, images, category/location/date filters; Report form not finished and will also save nothing)**.
-
-**Pending polish:** Aurora background (postponed); hero Gemini sparkle watermark; remaining dark-mode gaps (Section 2); dead `App.css`; placeholder text on NeedBoard/Messages; `index.html` title/favicon; `CreateListing.jsx` mixed indentation (format with `Shift + Alt + F`); possibly use the shared `Input` component (never checked for a `name` prop); Dashboard/details/create/report pages publicly reachable (protect after auth).
-
-**Open decisions:** hero card vs edge-to-edge; Layout `py-8` vs `py-4`; whether to restrict the report `date` to today or earlier (`max` attribute / validation), optional suggestion for Day 14.
+**Open decisions:** hero card vs edge-to-edge; Layout `py-8` vs `py-4`; **project lives inside OneDrive (`C:\Users\ASUS\OneDrive\Desktop\Campus_Loop`)**: with a backend, `node_modules` and `.git` inside OneDrive can cause sync/delete errors and slowness. Options: move the project outside OneDrive (e.g. `C:\Projects\Campus_Loop`, steps to be given carefully, never destructive) or pause OneDrive sync. Not decided.
 
 ---
 
 ## 8. Exact Stopping Point
 
-- Day 14, **Step 3 finished** (reported by her: `emptyForm`, `useState`, `handleChange` in `ReportLostFound.jsx`).
-- **Step 4 (form inputs) was just assigned** and she had not started or reported on it. The `<form>` and its fields (type select, category select, location, date) do not exist yet in `ReportLostFound.jsx`; only the title input snippet was shown as an example.
-- No validation, no `handleSubmit`, no submit button, no success message yet.
-- Then she asked to end the session and for this progress update.
+- Day 16 finished and pushed. Frontend phase wrapped. Last commit `ac9a761` verified; working tree clean.
+- Last thing she asked: "progress update karo". She had been asked to do small cleanups (Home `console.log`, delete `App.css`, check placeholders, format) and pending tests; she did not report them.
+- No backend code exists: no `server/` folder, no Express, no MongoDB account, no `.env`.
 
 ---
 
 ## 9. Roadmap Status, Decisions & Git
 
-**Decisions made this session:**
-1. **Tickets feature cancelled** (all of it: checkbox, ticket fields, price-cap rule, "Tickets only" filter, ticket kinds question, ticket warnings). The earlier Day 13 plan and "Rules decided earlier" about tickets are void. The open decision about ticket kinds is closed (not building).
-2. Day 13 became **Lost & Found list page** instead.
-3. Report form is a **separate page `/report-lost-found`** (Option A), linked from Lost & Found.
-4. New reports always start with `status: 'Open'`, added in code, not in the form.
+**Decisions this session:**
+1. Tickets cancelled (project-wide).
+2. Report form as its own page; Need Board post form as its own page.
+3. New reports/needs always `status: 'Open'`, added in code.
+4. Phase 1 finished on Day 16; **backend starts Day 17** (her choice, after doing the polish today).
+5. **Teaching-style change:** on Day 13–16 she repeatedly asked for full code ("code do", "blanks mat bataya karo"). The mentor promised the logic-writing style would return from Day 16, but she kept asking for code and then said "joh joh karna hai karwa doh". Current practice: concept in a few lines + complete code + "what's new" + test checklist. For backend, keep that but explain each new idea (Express, Mongoose, JWT) clearly, and offer a small optional task so learning doesn't vanish.
 
-**Roadmap (50 days @ ~2 hrs/day, flexible, may stretch to 55–60):**
-- Phase 1 Frontend with dummy data: Day 13 Lost & Found list (done) → **Day 14 Report Lost/Found form (in progress)** → Day 15 Need Board UI (list + post form, same patterns) → Day 16 Profile, loading/empty/error states, toast, polish (Aurora, dark-mode gaps, CategoryCard → preselect category, Rent period label, maybe shared `Input`). Because tickets were cancelled but the Report form was added, Phase 1 slides **about one day** later than the original numbering (backend start ≈ Day 17 instead of Day 16). This shift is a proposal, not confirmed by her.
-- Phase 2 Backend & Auth (≈ Days 17–23): Express, MongoDB Atlas/Mongoose/User schema, register (bcrypt), login (JWT), auth + role middleware, frontend Login/Register + Axios + AuthContext, protected routes + Profile API.
+**Roadmap (50 days @ ~2 hrs/day, flexible):**
+- Phase 2 Backend & Auth (≈ Days 17–23): Express server, MongoDB Atlas + Mongoose, User schema, register (bcrypt), login (JWT), auth + role middleware, frontend Login/Register + Axios + AuthContext, protected routes + Profile API.
 - Phase 3 Marketplace backend; Phase 4 Lost & Found backend (claims, approve/reject, handover); Phase 5 Socket.IO chat, notifications, LoopBack, Need Board backend; Phase 6 SmartMatch, AI Listing Assistant, LoopTrust, LoopImpact; Phase 7 Admin, security, testing, deployment, README/resume/mock interview.
-- Accounts needed later: MongoDB Atlas, Cloudinary, AI API key, hosting.
-- Marketplace follow-ups pending: CategoryCard preselect (`useSearchParams`), sort/price/condition filters, Rent period label, clickable card image. ("Tickets only" removed.)
+- Accounts needed: MongoDB Atlas (Day 17/18), Cloudinary (image storage), AI API key, hosting.
+- Replace dummy data with real API data as each backend module lands; forms must then save for real.
 
-**Git:**
-- Last **fully verified** state: start of this session, `a3a0a1b` "Update progress handoff after Day 12", on `main`, up to date with `origin/main`, clean tree. Day 12 commit `66c4f03` pushed.
-- Day 13 commit/push: **UNVERIFIED** (commands given, output never pasted).
-- Day 14 work: uncommitted.
-- Habit: she commits once per day; acceptable. Never suggest destructive commands (`reset --hard`, `clean -fd`, `--force`).
+**Git [VERIFIED by her terminal output]:**
+- Branch `main`, up to date with `origin/main`, working tree clean after the last push.
+- Verified commits (newest first):
+  - `ac9a761` Day 16: dark-mode fixes, category preselect, rent price label, Messages shell, page title
+  - `4a2e51d` Day 16: Profile page with dummy user, empty-state sections, Dashboard rename
+  - `4a899a0` Day 15: Need Board list and Post Need form with validation
+  - `e186c0c` Day 14: Report Lost/Found form with validation
+  - `f2ab07c` Day 13: Lost & Found list with tabs, search, status badges and empty state
+  - `a3a0a1b` Update progress handoff after Day 12
+- This progress file itself is not committed yet. Habit: one commit per day. Never suggest destructive commands (`reset --hard`, `clean -fd`, `--force`).
 
 ---
 
-## 10. NEXT TASK — Finish Day 14: Report Lost/Found form
+## 10. NEXT TASK — Day 17: Backend start
 
 **Before coding (start of next session):**
-1. Ask for `git status` and `git log --oneline -5`. If the Day 13 commit is missing or unpushed, handle that first (commit, push, verify). Remind her `q` exits the pager.
-2. Ask her to paste `ReportLostFound.jsx` (one block) and confirm: the "+ Report Item" button on Lost & Found works and opens `/report-lost-found`; the Marketplace "+ Create Listing" button works.
-3. If anything is broken (e.g. `App.jsx` route missing), fix that first; ask for `App.jsx` in one block.
+1. `git status` + `git log --oneline -5`. Commit this progress file (suggested: `Update progress handoff after Day 16`).
+2. Quick checks from Section 7 (typo fix, favicon, buttons, Home cleanup). Fix anything broken first.
+3. Decide the OneDrive question (move project vs keep). Do this BEFORE `npm install` in the server folder.
 
-**Step 4 — Inputs (resume here).** Inside `<form>` (no `onSubmit` yet) add, each with `name`, `value={form.x}`, `onChange={handleChange}`: title text input (example already given), type select (Lost/Found), category select (placeholder `value=""` + `categories.map`), location text input, date input (`type="date"`). Reuse the same Tailwind classes as `CreateListing`. Test: typing/selecting works, date picker opens, light + dark, mobile, console. Give the full file if she says "code do".
+**Step 1 — Folder + safety:** create `server/` next to `client/` (monorepo). Root or server `.gitignore` must include `node_modules/` and `.env` **before the first server commit**. Explain why secrets never go to GitHub.
+**Step 2 — Init:** `npm init -y`, install `express`, `mongoose`, `dotenv`, `cors`; dev: `nodemon`. Set `"type": "module"` (ES modules, same import syntax as the frontend) and scripts `dev`/`start`.
+**Step 3 — First server:** `server/index.js` with Express, `express.json()`, `cors`, `GET /api/health` returning `{ status: 'ok' }`. Test in browser (`localhost:5000/api/health`). Concepts: what a server/route/request/response is, REST, ports, middleware.
+**Step 4 — MongoDB Atlas:** she creates a free account/cluster, DB user, network access, copies the connection string into `server/.env` (`MONGO_URI`, `PORT`), never pasted in chat. Connect with Mongoose; log "MongoDB connected".
+**Step 5 — User schema + model** (`name`, `email` unique, `passwordHash`, `college`, `location`, `role` student/admin, timestamps). Then Day 18: register (bcrypt), login (JWT), auth + role middleware.
+**Step 6 — Test:** use Thunder Client/Postman or `curl`; commit (`Day 17: Express server, MongoDB connection, User model`) and verify push.
 
-**Step 5 — Validation + submit.** Add `errors` and `success` states. `handleChange` also clears the field's error (`setErrors({ ...errors, [name]: '' })`). `handleSubmit`: `preventDefault`, `setSuccess(false)`, `newErrors` (title/location `.trim() === ''`, category `=== ''`, date `=== ''`), error text under each field (`text-red-600`), valid when `Object.keys(newErrors).length === 0`. Optional: reject a future date.
-
-**Step 6 — Submit button + clean object + success.** `<button type="submit">Submit report</button>`; on valid: `const report = { ...form, status: 'Open' }`, `console.log(report)`, `setSuccess(true)`, `setForm(emptyForm)`. Honest copy: "Report submitted! (Demo only. Nothing is saved until we build the backend.)" Do NOT add it to `lostFound.js`.
-
-**Step 7 — Wrap-up.** Add a link back to Lost & Found (optional). Full test checklist (light + dark, mobile + desktop, console), add interview questions to the bank, commit (suggested: `Day 14: Report Lost/Found form with validation`), push, and ask for `git status` to verify.
-
-**Then Day 15:** Need Board UI (`NeedBoard.jsx`: dummy `needs.js`, list cards, maybe Open/Fulfilled badges, post-a-need form using the same form pattern). Fields from the PRD: need description/title, category, budget (optional), required duration, location, status.
+Teach: one small step at a time, concept first, then complete code, then exact test. Add Day 17 interview questions (what is Express/middleware/REST, why `.env`, why `.gitignore`, what is Mongoose schema).
 
 ---
 
 ## 11. Instructions for the Next Chat
 
-- **Language/tone:** Hinglish (Roman script), friendly mentor, "bhai" is fine. Beginner learning MERN while building. If she's frustrated or uses strong words, stay calm, simplify; don't mirror or over-apologise. She sometimes dictates in Hindi (Devanagari); dictation can be garbled, ask her to restate. She answers in short lines; accept the idea, then refine precision.
-- **Teaching style (very important):** ONE small step at a time. Concept first (simple analogies), then a small task, then wait for her result. **Observed pattern this session: at almost every step she replied "code do/doh/dena" or "tum hi batao"; the approach that worked was: short concept, a small mini-task, and on request the complete updated file with a "what's new" explanation and a test checklist.** Keep including the concept and a "chhota sawaal" so learning doesn't vanish, and offer her the logic first, but don't stall when she asks for code. For tiny/new files or when she's stuck, give the whole file. For files not seen, don't invent the full file (ask her to paste it, or give only the targeted edit).
-- Mention which file each edit goes in; remind her to check the VS Code tab name; ask for one file per code block; check pasted files for missing lines.
-- Grade honestly and kindly. **Interview answers are deferred to the project end by her choice**; still list questions after each step/day and add them to the bank in this file; give a model answer if she says "nahi pata", don't nag.
-- After every change tell her **exactly what to test** (light + dark, mobile + desktop, console errors).
-- Suggest a Git commit message per day/step; verify push by asking for `git status` output (she often skips pasting it; remind her gently, don't claim success without it).
-- **Never rebuild from scratch; no whole-file rewrites** of files you haven't seen. Ask her to paste the current file before editing.
-- Don't claim to have run/tested code; you can't see her screen or generate images (she uses Gemini).
-- **Do not repeat completed work:** theme Context, theme-aware hero, logo, Marketplace, Dashboard basics, Resource Details, Create Listing, Lost & Found list/tabs/search/badges/empty state. **Do not bring back tickets.**
-- **Preserve decisions:** React + Vite (JS), Tailwind CSS v4 (`@theme` tokens brand-50/100/500/600/700, night, night-card; Inter + Poppins via `font-heading`), class-based dark mode on `<html>`, Layout + `Outlet`, dummy data in `src/data/*.js` as **named exports**, 7 PRD-based categories, lucide-react icons, full Tailwind class names (no dynamic building), pattern: keep light class and append `dark:` classes, honest copy (no fake counts/ratings/trust scores/environmental numbers; PRD forbids invented metrics, AI-invented listings, ownership/identity guarantees; no non-AI features labelled AI/SmartMatch; forms say "demo only" until the backend exists), Lost & Found stays separate from Marketplace, no sensitive identifying info in public Found reports.
-- Environment: Windows, VS Code, `C:\Users\ASUS\OneDrive\Desktop\Campus_Loop` (app in `client/`), `localhost:5173`, repo `anjaligupta061/CampusLoop`, branch `main`.
-- Start of next session, in order: (1) brief greeting, (2) `git status` + `git log --oneline -5` (resolve the unverified Day 13 commit/push), (3) paste `ReportLostFound.jsx`, (4) confirm "+ Report Item" and Marketplace "+ Create Listing" buttons work, (5) resume at Day 14 Step 4.
+- **Language/tone:** Hinglish (Roman script), friendly mentor, "bhai" is fine. Beginner learning MERN while building. If frustrated, stay calm and simplify; don't mirror or over-apologise. She sometimes dictates in Hindi (Devanagari); ask her to restate if garbled. She answers in short lines; accept the idea, then refine.
+- **Teaching style:** ONE small step at a time. She mostly wants complete code ("code do/doh", "tum hi batao"). Practice that worked: short concept, complete updated file with "what's new", exact test checklist, one "chhota sawaal" (answers deferred). Keep teaching the concept so understanding doesn't vanish. For files you haven't seen, ask her to paste them (one file per code block) or give only a targeted edit; don't invent whole files. Always name the file and remind her to check the VS Code tab.
+- **Verify, don't assume:** she often skips pasting git output or says "done" without details. Ask for `git status` / `git log --oneline -3` after each commit and don't claim success without it. Watch for typos in her edits (e.g. `useSe`), missing state lines, wrong-file edits.
+- After every change tell her **exactly what to test** (light + dark, mobile + desktop, console/terminal errors; for backend: how to call and what response to expect).
+- Don't claim to have run code; you can't see her screen.
+- **Do not repeat completed work** (Section 3). **Do not bring back tickets.**
+- **Preserve decisions:** React + Vite (JS), Tailwind CSS v4 (`@theme` tokens brand-50/100/500/600/700, night, night-card; Inter + Poppins via `font-heading`), class-based dark mode on `<html>`, Layout + `Outlet`, dummy data in `src/data/*.js` as named exports (to be replaced by the API), 7 PRD categories, lucide-react, full Tailwind class names (no dynamic building), keep light classes + append `dark:`, honest copy (no fake counts/ratings/trust scores/impact numbers/chats; PRD forbids invented metrics, AI-invented listings, ownership/identity guarantees; no non-AI feature labelled AI/SmartMatch; forms say "demo only" until saving works), Lost & Found separate from Marketplace, no sensitive identifying info in public Found reports, backend must repeat all frontend validation.
+- **Security reminders for backend:** never commit `.env`; never paste secrets/connection strings in chat; hash passwords with bcrypt; role checks server-side; rate limiting later.
+- **Environment:** Windows, VS Code, PowerShell, `C:\Users\ASUS\OneDrive\Desktop\Campus_Loop` (app in `client/`), `localhost:5173`, repo `anjaligupta061/CampusLoop`, branch `main`. OneDrive causes harmless `.git/objects` deletion prompts (answer `n`).
+- **Start of next session, in order:** (1) brief greeting, (2) `git status` + `git log --oneline -5`, (3) Section 7 unverified checks, (4) OneDrive decision, (5) begin Day 17 Step 1.
 
 ---
 
@@ -238,19 +221,16 @@ Answered in chat and graded (cumulative): shared `listings` array benefit; `.fil
 
 | Area | Status |
 |---|---|
-| Routing, Layout, Navbar + mobile menu | Done |
-| Theme toggle + Context + localStorage | Done |
-| Hero light/dark + logo | Done (logo bg fix [UNVERIFIED]) |
-| Landing page | Done (UI; parts UI-only) |
-| Marketplace (grid, search, type + category filters, empty state, Create Listing link) | Done, tested; link test [UNVERIFIED] |
-| Dashboard | Done, tested |
-| Resource Details | Done, tested |
-| Create Listing form | Done, tested, pushed (Day 12); saves nothing (demo) |
-| Tickets | **CANCELLED — not part of the project** |
-| Lost & Found list (data, tabs, search, status badges, empty state) | Done per her reports (Day 13); commit/push [UNVERIFIED] |
-| Report Lost/Found: page + route + "+ Report Item" button | Reported done, not confirmed tested [UNVERIFIED] |
-| Report Lost/Found: `emptyForm`, state, `handleChange` | Reported done (Step 3) |
-| Report Lost/Found: inputs, validation, submit | **Next — Step 4 not started** |
-| Need Board UI, Profile | Not started |
-| Aurora, hero watermark crop, dark-mode gaps, dead `App.css` | Pending |
-| Backend, auth, DB, Socket.IO, AI features, admin, deployment | Not started |
+| Routing, Layout, Navbar + mobile menu, theme toggle | Done (dark-mode gaps fixed [REPORTED]) |
+| Landing page | Done (parts UI-only; `Home.jsx` cleanup [UNVERIFIED]) |
+| Marketplace (grid, search, type/category filters, `?category=` preselect, Rent `/day`) | Done; typo fix [UNVERIFIED]; no price/condition/sort |
+| Dashboard, Resource Details | Done (basic) |
+| Create Listing form | Done; saves nothing |
+| Lost & Found list + Report form | Done (Days 13–14); saves nothing; no details/claims |
+| Need Board list + Post Need form | Done (Day 15); saves nothing; no responses |
+| Profile (dummy user + empty boxes) | Done (Day 16) |
+| Messages | UI shell only |
+| `index.html` title/favicon | [UNVERIFIED] |
+| Login | UI only; Register and Notifications pages don't exist |
+| Tickets | CANCELLED |
+| Backend, auth, DB, Socket.IO, AI features, admin, deployment | **Not started — Day 17 next** |
