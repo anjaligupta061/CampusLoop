@@ -13,6 +13,7 @@ import ResourceDetails from './pages/ResourceDetails'
 import CreateListing from './pages/CreateListing'
 import ReportLostFound from './pages/ReportLostFound'
 import PostNeed from './pages/PostNeed'
+import Register from './pages/Register'
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/report-lost-found" element={<ReportLostFound />} />
         <Route path="/post-need" element={<PostNeed />} />
+        <Route path="/register" element={<Register />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
