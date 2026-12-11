@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../api'
+import { useAuth } from '../context/AuthContext'
 
 const emptyForm = {
   email: '',
@@ -16,6 +17,7 @@ function Login() {
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  const { login } = useAuth()
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -42,8 +44,7 @@ function Login() {
     try {
       setLoading(true)
       const res = await api.post('/auth/login', form)
-      localStorage.setItem('token', res.data.token)
-      localStorage.setItem('user', JSON.stringify(res.data.user))
+      login(res.data.token, res.data.user)
       navigate('/dashboard')
     } catch (err) {
       setServerError(
