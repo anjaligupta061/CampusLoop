@@ -1,6 +1,6 @@
 # CAMPUSLOOP — PROGRESS & SESSION HANDOFF
 
-> Last updated: 10 December 2026 (end of Day 20; backend + auth API working; Day 21 = AuthContext starts tomorrow)
+> Last updated: 11 December 2026 (end of Day 22; auth flow complete on backend + frontend; Day 23 = real Profile starts next)
 > Companion docs: `CAMPUSLOOP_MASTER_HANDOFF.md` (history Day 1 → mid-Day 8), `PROJECT_CONTEXT.md`, PRD v3.0.
 > Labels: **[VERIFIED]** = seen in pasted code/terminal output or confirmed by Anjali in chat. **[REPORTED]** = she said "done/passed" but no output/code was pasted. **[UNVERIFIED]** = instructed but never confirmed. **[OPEN]** = undecided.
 
@@ -9,194 +9,195 @@
 ## 1. Current Status
 
 - **Project:** CampusLoop (MERN campus resource-sharing platform), Anjali's main resume project, built in mentor mode.
-- **Phase:** Phase 1 (frontend with dummy data) finished on Day 16. **Phase 2 (Backend & Auth) in progress: Days 17–20 done.**
-- **Working now:** Express server + MongoDB Atlas, Register API, Login API (JWT), `auth` + `requireRole` middleware, `GET /api/users/me`, frontend Axios helper, Register page and Login page connected to the real API. Full chain React → Axios → Express → bcrypt → Atlas confirmed by her.
-- **Next:** **Day 21 — `AuthContext`, Navbar Login/Register/Logout, auto-login on refresh** (see Section 10).
-- **Overall:** ~20 of ~55 planned days.
-- **Tickets feature: CANCELLED** (7 Dec 2026). Do not bring it back.
-- **This file was stale at Day 16 until now.** Replace `docs/CAMPUSLOOP_PROGRESS.md` with this version and commit it.
+- **Phase:** Phase 1 (frontend, dummy data) finished Day 16. **Phase 2 (Backend & Auth): Days 17–22 done.**
+- **Working now:** Express + MongoDB Atlas; Register, Login (JWT), `auth` + `requireRole` middleware; `GET` and `PUT /api/users/me`; frontend Axios helper with token interceptor; Register and Login pages; `AuthContext` (user, loading, login, logout, auto-login via `/users/me`); auth-aware Navbar; `ProtectedRoute`; redirect back after login.
+- **Next:** **Day 23 — real Profile page + edit profile + Navbar name sync + cleanup** (Section 10).
+- **Overall:** ~22 of ~55 planned days.
+- **Tickets: CANCELLED.** Do not bring back.
+- **Progress file in repo is STALE (Day 16).** Replace `docs/CAMPUSLOOP_PROGRESS.md` with this version and commit it first thing.
 
 ---
 
 ## 2. Codebase Verification History
 
-- Verified earlier: Theme Context, React 19, Vite 8, react-router-dom 7, Tailwind 4 (`@tailwindcss/vite`), lucide-react; many frontend files pasted in Days 11–16.
-- **Backend files known only from code the mentor supplied + her "done"** (never pasted back): `server/index.js` (current version), `server/models/User.js` (only the broken version appeared in an error), `server/routes/auth.js`, `server/routes/users.js`, `server/middleware/auth.js`, `client/src/api.js`, `client/src/pages/Register.jsx`, final `App.jsx`. Her `server/package.json` (Day 17 state) WAS pasted: express ^5.3.0, mongoose ^9.13.3, dotenv ^18.0.10, cors ^2.8.6, nodemon ^3.1.14 (dev), `"type": "module"`.
-- Pasted this stretch [VERIFIED]: `Login.jsx` (original UI-only version, now replaced), `index.html`, `Home.jsx`, `CategoryCard.jsx`, `Navbar.jsx`, `ListingCard.jsx`, `Button.jsx`, `NotFound.jsx`, `Marketplace.jsx`, `ResourceDetails.jsx`, `Dashboard.jsx`, `App.jsx` (before Register route), Atlas screenshot (Cluster0, FREE, AWS Mumbai ap-south-1, MongoDB 8.0.39, Project "Project 0", Org "Anjali's Org").
-- Environment: Node v24.17.0, Windows, PowerShell, VS Code.
+- Earlier frontend files verified by paste (Days 11–21): `Home`, `Marketplace`, `ResourceDetails`, `Dashboard`, `NotFound`, `ListingCard`, `Button`, `CategoryCard`, `Navbar` (Day 16 version), `Login` (Day 20 version), `main.jsx` (before AuthProvider), `App.jsx` (before protection), `index.html`.
+- **Known only from mentor-supplied code + her "done" (never pasted back):** `server/index.js`, `server/models/User.js`, `server/routes/auth.js`, `server/routes/users.js` (GET + PUT), `server/middleware/auth.js`, `client/src/api.js`, `Register.jsx`, `AuthContext.jsx`, `ProtectedRoute.jsx`, final `Navbar.jsx`, `Login.jsx` (after context edit), `App.jsx` (protected version).
+- `server/package.json` (Day 17 state, pasted): express ^5.3.0, mongoose ^9.13.3, dotenv ^18.0.10, cors ^2.8.6, nodemon ^3.1.14 (dev), `"type": "module"`. Later added: `bcryptjs`, `jsonwebtoken` (versions not seen). Client added `axios`.
+- Environment: Node v24.17.0, Windows, PowerShell, VS Code. Atlas: Cluster0 (M0, AWS Mumbai), database `campusloop`, Project "Project 0".
 
 ---
 
 ## 3. Everything Completed
 
-### Days 1–16 (frontend, dummy data; unchanged, see earlier history)
-Theme/Context, landing, Marketplace (search, type + category filters, `?category=` preselect, Rent `₹N/day`), Dashboard, Resource Details, Create Listing, Lost & Found list + Report form (`/report-lost-found`), Need Board list + Post Need form (`/post-need`), Profile (dummy `currentUser` + honest empty boxes), Messages UI shell, dark-mode fixes, `index.html` title/favicon, `Dashboard` naming fix. **All these forms/pages still use dummy data and save nothing.**
-Day 17 start: she personally confirmed the pending checks: category card preselect, tab title/logo, "+ Create Listing" and "+ Report Item" buttons work [REPORTED].
+### Days 1–16 (frontend, dummy data)
+Theme/Context, landing, Marketplace (search, type + category filters, `?category=` preselect, Rent `₹N/day`), Dashboard, Resource Details, Create Listing, Lost & Found list + Report form (`/report-lost-found`), Need Board list + Post Need form (`/post-need`), Profile (dummy `currentUser`), Messages UI shell, dark-mode fixes, title/favicon. **These pages/forms still use dummy data in `src/data/*.js` and save nothing.**
 
-### Day 17 — Backend start (commit `953f9f5`, verified)
-- **Project moved out of OneDrive** to `C:\Projects\Campus_Loop` (robocopy, excluding `node_modules`). New folder is the only one to use. The old `C:\Users\ASUS\OneDrive\Desktop\Campus_Loop` still exists (do NOT open it, do NOT delete yet; delete only after the new one has been stable for days). She once opened the old folder by mistake and the server code looked "missing"; it was copied over with robocopy.
-- Stray junk file (`s handoff after Day 12•`) removed in commit `58203c4` ("Update progress handoff after Day 16, remove stray file").
-- `server/` created next to `client/` (monorepo). Root `.gitignore` contains `node_modules` and `.env` [VERIFIED by `type .gitignore`].
-- Express server with `cors`, `express.json()`, `GET /api/health` → `{status:'ok'}`.
-- **MongoDB Atlas:** existing account; Cluster0 (M0 free, AWS Mumbai); database user `campusloop_user`; Network Access `0.0.0.0/0` [REPORTED]; database name `campusloop` in the connection string. `server/.env` holds `PORT`, `MONGO_URI`, later `JWT_SECRET` (never committed, never pasted in chat).
-- **DNS problem:** `querySrv ECONNREFUSED _mongodb._tcp.cluster0...` even on mobile hotspot. Fixed with `import dns from 'node:dns'` + `dns.setServers(['8.8.8.8','8.8.4.4'])` at the top of `server/index.js`. **Keep these lines** (laptop DNS workaround; can be reviewed at deployment).
-- `index.js` connects Mongoose first, then `app.listen` (logs "MongoDB connected", "Server running on http://localhost:5000").
-- `server/models/User.js`: fields `name` (required, trim), `email` (required, unique, lowercase, trim), `passwordHash` (required), `college`, `location` (default ''), `role` (enum student/admin, default student), `timestamps: true`.
+### Day 17 — Backend start (`953f9f5`, verified)
+- Project moved out of OneDrive to **`C:\Projects\Campus_Loop`** (robocopy, `node_modules` excluded). Old OneDrive copy still exists: do NOT open or delete yet.
+- Junk root file removed in `58203c4`.
+- `server/` next to `client/`; root `.gitignore` has `node_modules` and `.env` [VERIFIED].
+- Express + `cors` + `express.json()` + `GET /api/health`.
+- Atlas: user `campusloop_user`, Network Access `0.0.0.0/0` [REPORTED]. `server/.env` holds `PORT`, `MONGO_URI`, `JWT_SECRET` (never committed, never pasted in chat).
+- **DNS workaround (keep):** `import dns from 'node:dns'` + `dns.setServers(['8.8.8.8','8.8.4.4'])` at top of `server/index.js` (fixed `querySrv ECONNREFUSED`, even on hotspot).
+- Mongoose connects first, then `app.listen`.
+- `User` model: name, email (unique, lowercase), passwordHash, college, location, role (student/admin, default student), timestamps.
 
-### Day 18 — Register API (commit `ded32e0`, verified)
-- `bcryptjs` installed (pure JS, avoids Windows build errors). `server/routes/auth.js`: `POST /api/auth/register` with validation (name required, email regex, password ≥ 8), duplicate email → `409`, `bcrypt.hash(password, 10)`, `role` never taken from the request (always `student`), response excludes `passwordHash`, generic `500` message on error. Mounted via `app.use('/api/auth', authRoutes)`.
-- Bug: `server/models/User.js` had an extra `)` at line 24 (`SyntaxError: Unexpected token ')'`), only surfaced when `auth.js` first imported it. Fixed by replacing the file.
-- Verified by her: user saved in Atlas with `passwordHash` like `$2a$10$...` [VERIFIED by her statement]. The PowerShell `409` (duplicate) and `400` (short password) tests were not confirmed in PowerShell, but the duplicate case was later confirmed through the Register page (Day 20).
+### Day 18 — Register API (`ded32e0`, verified)
+- `bcryptjs`; `POST /api/auth/register`: validation (name, email regex, password ≥ 8), duplicate → `409`, `bcrypt.hash(…,10)`, role never read from request, no `passwordHash` in response. Bug fixed: extra `)` in `User.js` line 24.
+- Hash seen in Atlas (`$2a$10$…`) [REPORTED].
 
-### Day 19 — Login API + middleware (commit `6b62c43`, verified)
-- `jsonwebtoken` installed; `JWT_SECRET` generated with `crypto.randomBytes` and put in `server/.env`.
-- `POST /api/auth/login`: validates fields, finds user by lowercase email, `bcrypt.compare`, same message `401 "Invalid email or password"` for wrong email or wrong password, `jwt.sign({ id, role }, JWT_SECRET, { expiresIn: '7d' })`, returns `token` + safe `user`.
-- `server/middleware/auth.js`: `auth` (reads `Authorization: Bearer <token>`, verifies, sets `req.user = { id, role }`, else `401`) and `requireRole(role)` (`403` if role mismatch). **`requireRole` is not used on any route yet** (Admin phase).
-- `server/routes/users.js`: `GET /api/users/me` (protected, `.select('-passwordHash')`), mounted at `/api/users`.
-- She reported: login tests passed (correct login, wrong password/email → `401`); `/me` works with token, `401` without/with bad token ("sab chal raha hai") [REPORTED].
+### Day 19 — Login + middleware (`6b62c43`, verified)
+- `jsonwebtoken`; `POST /api/auth/login` (same `401` message for wrong email/password, token `{id, role}`, 7 days); `server/middleware/auth.js` (`auth`, `requireRole` — **unused so far**); `GET /api/users/me`. Tests passed [REPORTED].
 
-### Day 20 — Frontend Register + Login (commit `9144aa7`, verified)
-- `axios` installed in `client/`; `client/src/api.js`: `axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api' })`.
-- `client/src/pages/Register.jsx` at `/register` (route added in `App.jsx`): object-state form (name, email, password, college, location), frontend validation, `api.post('/auth/register', form)`, `loading` state, `err.response?.data?.message` shown as red text, redirect to `/login` on success, link to login. **First attempt showed the 404 page because the `/register` route was missing in `App.jsx`; fixed.**
-- `client/src/pages/Login.jsx` fully rewritten (old UI-only version used shared `Input`/`Button`, which are now **unused by Login**; `Input.jsx` may be unused anywhere): `api.post('/auth/login', form)`, saves `localStorage` keys **`token`** and **`user`** (`JSON.stringify`), redirects to `/dashboard`, shows backend error text, link to Register.
-- She reported: 4 Register tests passed (validation, redirect, duplicate email message, user visible in Atlas) and Login tests passed [REPORTED]. She located users in Atlas: Database → Clusters → Cluster0 → Browse Collections → `campusloop` → `users`.
-- Two dummy test accounts exist in Atlas (`test@example.com` / `test12345` from Day 18, plus at least one created via the Register page). **Delete test users before any deployment.**
+### Day 20 — Frontend Register + Login (`9144aa7`, verified)
+- `client/src/api.js` (axios instance, `VITE_API_URL` fallback `http://localhost:5000/api`), `Register.jsx` (`/register`), `Login.jsx` rewritten (own inputs, not shared `Input`/`Button`). Full chain confirmed in Atlas [REPORTED].
+
+### Day 21 — AuthContext (`9c75c74`, verified)
+- `api.js` request interceptor adds `Authorization: Bearer <token>` from `localStorage`.
+- `client/src/context/AuthContext.jsx`: `AuthProvider` (`user`, `loading`, `login(token,user)`, `logout()`, on load calls `GET /users/me`, clears storage on `401`), `useAuth()`. `main.jsx` wraps `ThemeProvider > AuthProvider > BrowserRouter`.
+- `Login.jsx` uses context `login()`. `Navbar.jsx`: Log in/Register when logged out, name + Log out when logged in (desktop + mobile), hides during `loading`.
+- localStorage keys: `token`, `user`. All Day 21 tests passed [REPORTED] (refresh keeps login, bad token logs out).
+
+### Day 22 — Protected routes + profile update API (`b2b5bbe`, verified)
+- `client/src/components/ProtectedRoute.jsx` (shows "Loading..." while `loading`, else `<Navigate to="/login" state={{from: location}} replace />`).
+- `App.jsx`: **protected:** `/dashboard`, `/create-listing`, `/report-lost-found`, `/post-need`, `/messages`, `/profile`. **Public:** `/`, `/marketplace`, `/marketplace/:id`, `/lost-found`, `/need-board`, `/login`, `/register`. Import renamed to `Dashboard`.
+- `Login.jsx` redirects to `location.state?.from?.pathname || '/dashboard'` with `replace`.
+- `server/routes/users.js`: `PUT /api/users/me` updates only `name`, `college`, `location` (trimmed; empty name → `400`); `email`, `role`, `passwordHash` ignored; user id always from `req.user.id`; `findByIdAndUpdate(..., {new:true, runValidators:true}).select('-passwordHash')`.
+- Tests passed [REPORTED]: redirect when logged out, redirect back after login, F5 keeps login, `role` can't be changed via PUT.
 
 ---
 
-## 4. Files Created / Modified / Deleted (Days 17–20)
+## 4. Files Created / Modified / Deleted (Days 17–22)
 
-**Created:** `server/index.js`, `server/package.json`, `server/package-lock.json`, `server/models/User.js`, `server/routes/auth.js`, `server/routes/users.js`, `server/middleware/auth.js`, `server/.env` (git-ignored, local only), `client/src/api.js`, `client/src/pages/Register.jsx`.
-**Modified:** `client/src/pages/Login.jsx` (rewritten), `client/src/App.jsx` (`/register` route + import), `client/package.json` + `package-lock.json` (axios), `docs/CAMPUSLOOP_PROGRESS.md` (this file, not committed yet).
-**Deleted:** stray junk file at repo root (commit `58203c4`).
-**Unclear [UNVERIFIED]:** in the old OneDrive folder, `git status` once showed root `CampusLoop_Full_Source.txt` and `README.md` as deleted and `docs/CampusLoop_Full_Source.txt`, `docs/README.md` as untracked (files apparently moved into `docs/`). In the new folder the status was clean, so check whether a root `README.md` exists and where these files live.
+**Created:** `server/index.js`, `server/package.json`, `server/package-lock.json`, `server/models/User.js`, `server/routes/auth.js`, `server/routes/users.js`, `server/middleware/auth.js`, `server/.env` (git-ignored), `client/src/api.js`, `client/src/pages/Register.jsx`, `client/src/context/AuthContext.jsx`, `client/src/components/ProtectedRoute.jsx`.
+**Modified:** `client/src/pages/Login.jsx`, `client/src/App.jsx`, `client/src/main.jsx`, `client/src/components/Navbar.jsx`, `client/package.json` + lock (axios), `docs/CAMPUSLOOP_PROGRESS.md` (this file, not yet committed).
+**Deleted:** stray junk file at repo root (`58203c4`).
+**Unclear [UNVERIFIED]:** earlier (old OneDrive folder) status showed root `CampusLoop_Full_Source.txt` and `README.md` deleted and `docs/CampusLoop_Full_Source.txt`, `docs/README.md` untracked. Check whether a root `README.md` exists.
 
 ---
 
 ## 5. Concepts Learned
 
-Earlier (Days 1–16): see earlier history (React state/forms/routing/filters/context, query strings, lookup objects, honest UI, etc.).
+Earlier (Days 1–16): React state/forms/routing/filters/context, query strings, lookup objects, honest UI, dark-mode pattern.
 
-Days 17–20 (backend; she mostly pasted provided code, so treat these as introduced, not mastered):
-- Frontend vs server, port, route, request/response, Express, middleware (`cors`, `express.json`), `GET /api/health`.
-- `.env`, `dotenv`, never committing secrets (`.gitignore`), never pasting connection strings/secrets in chat. `.env` is a file, not a folder; `nodemon` does not auto-restart on `.env` changes (restart manually).
-- MongoDB documents/collections, Atlas cluster, database user, network access, connection string, Mongoose schema vs model, `unique`, `enum`, `timestamps`.
-- Connect to DB before `listen`.
-- DNS/SRV connection issue and workaround; reading the real error text (`querySrv ECONNREFUSED` ≠ wrong password).
-- Hashing vs encryption, bcrypt salt rounds, `bcrypt.compare`; backend validation even when frontend validates; HTTP status codes 201/400/401/403/404/409/500; never return `passwordHash`; never trust `role` from the request; same error message for wrong email/password.
-- JWT (payload `id`+`role`, signed with `JWT_SECRET`, expiry), `Authorization: Bearer` header, `auth` middleware, role middleware, `401` vs `403`.
-- ES modules in Node (`"type": "module"`, `.js` extension required in imports).
-- Reading a Node stack trace (the cause is the first lines, not `ModuleLoader`).
-- PowerShell `Invoke-RestMethod` for API testing; variables (`$token`) live only in that terminal.
-- Axios, shared `api` instance, `async/await`, `try/catch/finally`, `err.response?.data?.message`, `loading` state, `localStorage` (token + `JSON.stringify` for objects).
-- Git: harmless `.git/objects` "Deletion ... failed (y/n)" prompt (answer `n`, fix `git config gc.auto 0` / Defender exclusion); LF/CRLF warning harmless; "nothing to commit" on a repeated commit command means the commit already existed; always check the prompt path (OneDrive vs `C:\Projects`).
+Days 17–22 (introduced with provided code; not yet mastered):
+- Server/port/route/request/response, Express middleware (`cors`, `express.json`), REST, status codes 201/400/401/403/404/409/500.
+- `.env`/`dotenv`, `.gitignore`, never commit or paste secrets; nodemon doesn't reload `.env` changes.
+- MongoDB documents/collections, Atlas setup, Mongoose schema vs model, `unique`, `enum`, `timestamps`; connect to DB before `listen`.
+- DNS/SRV error vs auth error (read the real error text).
+- Hashing vs encryption, bcrypt rounds, `bcrypt.compare`; backend validation duplicates frontend; never return `passwordHash`; never trust `role` from the client; same message for wrong email/password.
+- JWT (payload, secret, expiry), `Bearer` header, `auth` and role middleware, `401` vs `403`.
+- ES modules on Node (`"type": "module"`, `.js` in imports); reading stack traces (cause is at the top).
+- PowerShell `Invoke-RestMethod`; `$token` variable lives per terminal.
+- Axios instance, interceptor, `async/await`, `try/catch/finally`, `err.response?.data?.message`, `loading` state, `localStorage` (+ `JSON.stringify`).
+- React Context for auth, auto-login by calling `/users/me`, `ProtectedRoute`, `Navigate`, `useLocation`, `state.from` redirect-back, why `loading` check is needed, frontend guard is UX only (server middleware is the real protection).
+- Whitelist updates (only allowed fields), use `req.user.id` not an id from the client.
+- Git: harmless `.git/objects` deletion prompts (`n`; fix `git config gc.auto 0`), LF/CRLF warning, "nothing to commit" after repeated commit means it already existed, check prompt path (`C:\Projects`, not OneDrive).
 
 ---
 
 ## 6. Interview Question Bank (answers deferred by choice)
 
-**Anjali's decision (21 Nov 2026):** she answers ALL interview questions together **at the end of the project**. Don't pressure her; keep adding; run a mock interview at the end (Day ~55) with model answers.
+**Anjali's decision (21 Nov 2026):** answers ALL interview questions together **at the end of the project** (mock interview ~Day 55). Don't pressure her; keep adding.
 
-Answered and graded so far (cumulative): shared `listings` array; `.filter()`; `&&` + brackets; empty-state UX; `e.target.value`; `.toLowerCase()`; `||` short-circuit; `slice(0,2)`; `StatCard` with data; `useParams` is a string; no fake entries; `<Link>` vs `<a>`; route without `:id`; `...form` removed (half right); category dropdown; price as string; `Number()`; `key={report.id}` (correct).
+Answered and graded so far: shared `listings` array; `.filter()`; `&&` + brackets; empty-state UX; `e.target.value`; `.toLowerCase()`; `||` short-circuit; `slice`; `StatCard`; `useParams` is string; no fake entries; `<Link>` vs `<a>`; route without `:id`; `...form` removed (half right); category dropdown; price as string; `Number()`; `key={report.id}`.
 
-**Pending (revisit at the end):**
-- Days 8–16: earlier lists (hero theme image, `slice`, `lg:`/`key`; derived state, option `value`, `.filter()` mutation; named vs default imports, `StatCard`, `links` array; `:id`/`useParams`/`.find()`/`Number(id)`/early return/`priceText`; Day 12 form questions; Day 13 tabs/search/`statusStyles[...]`/empty state; Day 14 `name` attribute, `status` added by code, `preventDefault`, `setErrors({...errors,[name]:''})`, `Object.keys(...).length === 0`; Day 15 optional budget `!== ''`, budget `0` → "Budget not set"; Day 16 object vs array, array + `.map`, `searchParams.get('category') || 'All'`, `encodeURIComponent`, `if/else if` order, `dark:` needs light counterparts, favicon in `public/`).
-- **Day 17:** Why `.env` and `node_modules` in `.gitignore`? Why connect to DB before `listen`? What are `cors` and `express.json()`? Schema vs model? Why `unique: true` on email? Why `passwordHash` not `password`?
-- **Day 18:** Why hash passwords? What is a salt/`10` rounds? Why backend validation when frontend validates? Meaning of 201/400/409? Why is `role` not read from the body? Why not return `passwordHash`?
-- **Day 19:** Why one message for wrong email and wrong password? What is a JWT, what does `JWT_SECRET` do? How does `bcrypt.compare` work? `401` vs `403`? What is middleware, what does `auth` check? Why check roles on the server?
-- **Day 20:** Why Axios and a single `baseURL`? What does `finally` do? What does `err.response?.data?.message` do? Why `localStorage`, and the XSS risk? How does the `loading` state stop double submit?
-- Resume talking points: full-stack auth flow (bcrypt + JWT + middleware), secrets management, backend validation, REST status codes, honest UI, query-string filters, reusable components, controlled forms.
+**Pending (revisit at end):**
+- Days 8–16: earlier lists (theme hero image, derived state, option `value`, `.filter()` mutation, named vs default imports, `:id`/`useParams`/`.find()`, Day 12 form questions, Day 13 tabs/search/`statusStyles[...]`, Day 14 `name` attribute/`preventDefault`/`setErrors`, Day 15 optional budget, Day 16 `searchParams.get`/`encodeURIComponent`/`if-else` order/`dark:` pairs).
+- **Day 17:** `.env`/`node_modules` in `.gitignore`; connect DB before `listen`; `cors`, `express.json()`; schema vs model; `unique` email; `passwordHash`.
+- **Day 18:** why hash; salt/10 rounds; backend validation; 201/400/409; `role` not from body; no `passwordHash` in response.
+- **Day 19:** one message for wrong email/password; what is JWT and `JWT_SECRET`; `bcrypt.compare`; `401` vs `403`; middleware; server-side role check.
+- **Day 20:** Axios + single `baseURL`; `finally`; `err.response?.data?.message`; `localStorage` and XSS risk; `loading` prevents double submit.
+- **Day 21:** Context vs `localStorage`; why `/users/me` on refresh; interceptor; logout clears state AND storage; `loading` in Navbar.
+- **Day 22:** `loading` check in `ProtectedRoute`; frontend guard vs backend middleware; why `PUT /me` ignores `role`/`email`; `req.user.id` vs URL id.
+- Resume talking points: full-stack auth (bcrypt + JWT + middleware + Context + protected routes), secrets management, server-side validation/authorization, REST status codes, honest UI.
 
 ---
 
 ## 7. Bugs, Errors, Unfinished
 
-**Bugs this stretch (all resolved):** DNS/SRV connection failure (workaround in `index.js`); `User.js` extra `)`; `rs` confusion after a crash (restart with Ctrl+C + `npm run dev`; `.env` changes need restart); `/register` 404 (missing route); wrong folder opened (OneDrive copy) leading to "server missing"; `git commit` prompts from `.git/objects` deletion.
+**Resolved this stretch:** DNS/SRV failure; `User.js` extra `)`; `rs`/crash confusion (Ctrl+C then `npm run dev`; restart after `.env` edits); `/register` 404 (missing route); opened wrong (OneDrive) folder; `.git/objects` deletion prompts.
 
-**Unverified / to check at next session start:**
-1. Whether `git config gc.auto 0` (and `gc.autodetach false`) was actually run, and whether the deletion prompts are gone.
-2. Whether `C:\Projects` is excluded from Windows Defender (optional).
-3. `Home.jsx`: stray `import { isDraft } from '@reduxjs/toolkit'` and `console.log(isDark)` removed? `client/package.json` should not contain `@reduxjs/toolkit`.
-4. `listings.js` leftover `export default`? Dead `client/src/App.css`? Any page still showing "Landing page yahan banega."?
-5. `Marketplace.jsx` `useSearchParams` typo (`useSe`) was reported working by her at Step 0C of Day 17.
-6. PowerShell tests for register `400` and `409` never explicitly reported (UI duplicate test passed).
-7. Root `README.md` / `docs/` file locations (Section 4).
-8. Case in path: prompts show both `Campus_Loop` and `Campus_loop` (Windows case-insensitive, harmless).
+**Unverified — check at next session start:**
+1. Did she run `git config gc.auto 0` / `gc.autodetach false`? (prompts seemed to stop).
+2. `Home.jsx`: stray `import { isDraft } from '@reduxjs/toolkit'` and `console.log(isDark)` removed? `client/package.json` must not list `@reduxjs/toolkit`.
+3. `listings.js` leftover `export default`? Dead `client/src/App.css`? Any page still showing "Landing page yahan banega."?
+4. PowerShell `400` (short password) and `409` tests for register never explicitly reported (UI duplicate test passed).
+5. Root `README.md` location (Section 4).
+6. Day 22 PowerShell PUT test and all UI tests are "tests completed" only, no output pasted.
+7. Path case `Campus_Loop` vs `Campus_loop` (harmless).
 
-**Still dummy/UI-only (don't treat as complete):** all listing/lost-found/need data in `src/data/*.js`; Create Listing, Report, Post Need forms only validate + `console.log`; Profile and Dashboard show dummy data, not the logged-in user; Messages is a shell; no Notifications page; `SaveButton` is local state; Home `SearchBar`/`ActionCard`s do nothing; **no Navbar Login/Register/Logout links yet; no AuthContext; no protected routes** (all pages publicly reachable); `/api/users/me` exists but the frontend never calls it; `requireRole` unused; the server's `res.json` calls don't use the shared `api` token header yet (Axios has no interceptor attaching the token).
+**Still dummy/UI-only:** listings, lost & found, needs (all `src/data/*.js`); Create Listing, Report, Post Need forms only validate and `console.log`; **Profile still shows dummy `currentUser`** (not the logged-in user) with no edit form; Dashboard stats come from dummy listings; Messages is a shell; no Notifications page; `SaveButton` local only; Home `SearchBar`/`ActionCard`s do nothing; `requireRole` unused; login/register have no "forgot password", no email verification.
 
-**Security notes:** JWT stored in `localStorage` is readable by XSS (acceptable for this project, mention in interviews; httpOnly cookies are the alternative). Rate limiting, helmet, input sanitising still to do (Day 51). Network Access `0.0.0.0/0` must be tightened at deployment. `JWT_SECRET` and `MONGO_URI` live only in `server/.env`; if either was ever shown in chat, rotate it.
+**Security notes:** JWT in `localStorage` is readable by XSS (mention in interviews; httpOnly cookie is the alternative). Still to do: rate limiting, helmet, input sanitising (Day 51), tighten Atlas `0.0.0.0/0` at deploy, delete test users before deploy (`test@example.com` + at least one Register-page user). Rotate `JWT_SECRET`/`MONGO_URI` if ever exposed. `/users/me` returns `_id` while login returns `id` (inconsistent; only `name` is used so far).
 
-**Open decisions:** hero card vs edge-to-edge; Layout `py-8` vs `py-4`; when to delete the old OneDrive project copy; whether `Input.jsx` should be deleted or reused.
+**Open decisions:** hero card vs edge-to-edge; Layout `py-8` vs `py-4`; when to delete old OneDrive copy; delete or reuse `Input.jsx` (unused by Login now).
 
 ---
 
 ## 8. Exact Stopping Point
 
-- Day 20 finished, committed and pushed (`9144aa7`), working tree clean at that moment.
-- Next thing asked: "progress update kardo, Day 21 kal start karenge."
-- Not started: `AuthContext`, Navbar auth links/logout, auto-login, token interceptor, protected routes.
-- Servers: backend `cd C:\Projects\Campus_Loop\server` then `npm run dev` (port 5000); frontend `cd C:\Projects\Campus_Loop\client` then `npm run dev` (port 5173).
+- Day 22 finished, committed and pushed (`b2b5bbe`), tree clean. Last request: "progress update."
+- Not started: real Profile page, edit-profile form, Navbar name sync, any listing API.
+- Run: backend `cd C:\Projects\Campus_Loop\server` → `npm run dev` (5000); frontend `cd C:\Projects\Campus_Loop\client` → `npm run dev` (5173).
+- Demo login: `test@example.com` / `test12345` (Day 18 test user; name may be "Test User Updated" after the PUT test).
 
 ---
 
 ## 9. Roadmap Status, Decisions & Git
 
-**Decisions in this stretch:** tickets cancelled; project lives in `C:\Projects\Campus_Loop` (outside OneDrive); monorepo `client/` + `server/`; ES modules on the server; `bcryptjs` instead of `bcrypt`; token stored in `localStorage` for now; `role` never accepted from clients; teaching style = concept + complete code + test checklist (she asks "code do"; keep explaining concepts and give a small optional question).
+**Decisions this stretch:** tickets cancelled; project outside OneDrive; monorepo; ES modules; `bcryptjs`; token in `localStorage` for now; `role` never from clients; browsing pages public, creating/personal pages protected; teaching style = concept + complete code + test checklist (she asks "code do").
 
-**Roadmap (flexible, ~2 hrs/day; proposal given 9 Dec 2026):**
-- **Phase 2 (17–23):** 17–20 done. **21** `AuthContext` + Navbar Login/Logout + auto-login; **22** protected routes + Profile API (`PUT /api/users/me`; `GET` already done); **23** Profile page with real data, edit profile, buffer/cleanup.
-- **Phase 3 Marketplace backend (24–30):** Listing schema (4 types), create/list/details/edit/delete (owner only), filters + pagination, Cloudinary image upload (Day 28), saved listings, Dashboard stats from real data, price/condition/sort.
+**Roadmap (flexible, ~2 hrs/day):**
+- **Phase 2 (17–23):** 17–22 done; **23** real Profile + edit + cleanup.
+- **Phase 3 Marketplace backend (24–30):** Listing schema (Sell/Rent/Lend/Giveaway), create/list/details/edit/delete (owner only), filters + pagination, Cloudinary images (~Day 28), saved listings, Dashboard stats from real data, price/condition/sort.
 - **Phase 4 (31–37):** requests (Pending/Approved/Rejected/Cancelled), Lost & Found backend + claims + handover, Need Board backend, buffer.
-- **Phase 5 (38–43):** Socket.IO chat, conversations/unread, notifications, LoopBack (due dates, returns, overdue).
-- **Phase 6 (44–48):** SmartMatch (rule-based, real listings only), AI Listing Assistant (user approves), LoopTrust, LoopImpact, buffer.
-- **Phase 7 (49–55):** Admin + moderation (`requireRole('admin')`), security sweep (rate limiting, helmet), testing, deployment (Render/Railway + Vercel/Netlify), README/screenshots/resume, mock interview.
-- Accounts: MongoDB Atlas done; Cloudinary (~Day 28); AI API key (~Day 45); hosting (~Day 53). Out of scope: payment gateway, mobile app, forums.
+- **Phase 5 (38–43):** Socket.IO chat, unread, notifications, LoopBack.
+- **Phase 6 (44–48):** SmartMatch (rule-based, real listings only), AI Listing Assistant (user approves), LoopTrust, LoopImpact.
+- **Phase 7 (49–55):** Admin (`requireRole('admin')`), security sweep, testing, deployment (Render/Railway + Vercel/Netlify), README/resume, mock interview.
+- Accounts: Atlas done; Cloudinary ~Day 28; AI key ~Day 45; hosting ~Day 53. Out of scope: payments, mobile app, forums.
 
-**Git [VERIFIED by her terminal output]:** branch `main`, up to date with `origin/main`, tree clean after the last push. Commits (newest first):
+**Git [VERIFIED by her terminal output]:** branch `main`, up to date with `origin/main`, tree clean. Commits (newest first):
+- `b2b5bbe` Day 22: protected routes, redirect after login, PUT /api/users/me
+- `9c75c74` Day 21: AuthContext, auth-aware Navbar, auto-login
 - `9144aa7` Day 20: Axios setup, Register and Login pages connected to API
 - `6b62c43` Day 19: login API with JWT, auth and role middleware, /api/users/me
 - `ded32e0` Day 18: register API with bcrypt hashing and validation
 - `953f9f5` Day 17: Express server, MongoDB Atlas connection, User model
 - `58203c4` Update progress handoff after Day 16, remove stray file
-- `ac9a761` Day 16: dark-mode fixes, category preselect, rent price label, Messages shell, page title
-- (earlier) `4a2e51d` Day 16 Profile, `4a899a0` Day 15, `e186c0c` Day 14, `f2ab07c` Day 13, `a3a0a1b` progress after Day 12
-- This progress file update is **not committed yet** (suggested message: `Update progress handoff after Day 20`).
-- Habit: one commit per day. Never suggest destructive commands (`reset --hard`, `clean -fd`, `--force`). Before every commit run `git status` and confirm `.env` and `node_modules` are NOT listed.
+- `ac9a761` Day 16 polish (earlier: `4a2e51d`, `4a899a0`, `e186c0c`, `f2ab07c`, `a3a0a1b`)
+- The "Update progress handoff after Day 20" commit **never happened**; this file is uncommitted. Suggested message: `Update progress handoff after Day 22`.
+- Habit: one commit per day. Never suggest destructive commands. Before each commit run `git status` and confirm `.env` and `node_modules` are NOT listed.
 
 ---
 
-## 10. NEXT TASK — Day 21: AuthContext + Navbar auth + auto-login
+## 10. NEXT TASK — Day 23: real Profile page + edit profile + cleanup
 
-**Before coding:**
-1. Open VS Code on `C:\Projects\Campus_Loop` only. Run `git status` and `git log --oneline -5`. Commit this progress file.
-2. Quick checks from Section 7 (gc settings, Home cleanup).
-3. Start backend (`server`: `npm run dev`) and frontend (`client`: `npm run dev`).
+**Before coding:** (1) open VS Code on `C:\Projects\Campus_Loop` only; (2) replace and commit this progress file; (3) start both servers; (4) Section 7 quick checks (Home cleanup, gc config).
 
-**Steps (give complete code, one file at a time; ask her to paste `Navbar.jsx` and `App.jsx` current versions before editing):**
-1. **Attach token automatically:** in `client/src/api.js` add an Axios request interceptor that reads `localStorage.getItem('token')` and sets `Authorization: Bearer <token>`.
-2. **`client/src/context/AuthContext.jsx`** (existing pattern: `ThemeContext` in `src/context/`): state `user`, `loading`; `login(token, user)` (saves to localStorage + sets state), `logout()` (clears both); on first load, if a token exists call `GET /users/me`; on success set `user`, on `401` clear storage; expose via a provider and a `useAuth` hook. Wrap the app with `AuthProvider` in `main.jsx` (ask her to paste it).
-3. **Update `Login.jsx`** to call `login()` from context instead of writing `localStorage` directly.
-4. **Navbar:** logged out → "Log in" / "Register" links; logged in → user's name + "Log out" button (desktop and mobile menu), dark-mode classes included. Logout navigates to `/login`.
-5. **Test:** login shows name in Navbar; refresh keeps login; Logout clears `token`/`user` in Application → Local Storage; bad/expired token auto-logs out; light + dark, mobile, console clean.
-6. Commit (`Day 21: AuthContext, auth-aware Navbar, auto-login`), verify with `git status` + `git log --oneline -3`.
+**Steps (complete code, one file at a time; ask her to paste current `Profile.jsx` is NOT needed, last known version is the Day 16 dummy one, but confirm):**
+1. **Context helper:** add `updateUser(newUser)` to `AuthContext` (sets state + `localStorage 'user'`) and expose it, so Navbar name updates after editing.
+2. **`Profile.jsx`:** read `user` from `useAuth()` (remove dummy `currentUser` import; `data/user.js` can then be deleted); show avatar initial, name, email, college, location; keep honest empty boxes (My listings, Borrowing history). Add an **Edit profile** form (name, college, location; email read-only) using `api.put('/users/me', form)`, frontend validation (name required), `loading`, success and server-error messages; call `updateUser(res.data.user)`.
+3. **Test:** edit name → Profile and Navbar update without refresh; refresh keeps new name; empty name shows error (and server `400` path via PowerShell); email field not editable; light + dark, mobile, console clean; check Atlas document updated.
+4. **Cleanup (Section 7 items):** `Home.jsx` stray import + `console.log`, delete `App.css` if unused, delete `data/user.js`, placeholder text check, optional `/users/me` `_id` vs `id` consistency note.
+5. Commit: `Day 23: real Profile page with edit profile`; verify with `git status` + `git log --oneline -3`.
 
-Then Day 22: protected routes (redirect to `/login` when not logged in; admin routes later) and `PUT /api/users/me`.
+Then **Day 24: Phase 3 starts, Listing schema + model** (fields from PRD: title, description, category, type Sell/Rent/Lend/Giveaway, price, condition, location, images, owner = user ref, status, timestamps; rules: Rent needs a return/rate rule, Lend/Giveaway price 0).
 
-Add Day 21 interview questions (Context vs localStorage, why call `/users/me` on load, what an interceptor does, why logout clears state AND storage).
+Add Day 23 interview questions: why `updateUser` in context, why email not editable, why whitelist fields in PUT, why optimistic vs server-confirmed update.
 
 ---
 
 ## 11. Instructions for the Next Chat
 
-- **Language/tone:** Hinglish (Roman script), friendly mentor, "bhai" is fine. Beginner learning MERN. She sometimes swears when frustrated (e.g. about repeating git prompts): stay calm, explain, give the fix; don't mirror or over-apologise. She sometimes dictates in Hindi; ask her to restate if garbled. Short answers like "done" are common: ask for outputs when they matter.
-- **Teaching style:** one small step at a time; short concept, then **complete code** (she usually says "code do"), "what's new" notes, exact test checklist, one "chhota sawaal" (answers deferred). For files you haven't seen, ask her to paste them (one per code block) or give only targeted edits; never invent whole existing files. Always name the file and path.
-- **Verify, don't assume:** she often skips pasting git output; always ask for `git status` + `git log --oneline -3` after commits and don't claim success without it. Watch for typos and wrong-folder mistakes (prompt path must be `C:\Projects\Campus_Loop`).
-- **Security habits to enforce:** never paste `.env` values, connection strings, passwords or `JWT_SECRET`; check `git status` for `.env`/`node_modules` before committing; backend must repeat all frontend validation.
-- **Do not repeat completed work** (Sections 3 and 4). **Do not bring back tickets.**
-- **Preserve decisions:** React + Vite (JS), Tailwind v4 (`@theme` tokens brand-50/100/500/600/700, night, night-card; `font-heading`), class-based dark mode (keep light classes, append `dark:`), Layout + `Outlet`, dummy data in `src/data/*.js` (named exports) until each module gets its API, 7 PRD categories, honest copy (no fake counts/ratings/trust scores/impact numbers/chats; forms say "demo only" until saving works), Lost & Found separate from Marketplace, no sensitive info in public Found reports, SmartMatch/AI never invent listings, AI content needs user approval.
-- **Environment:** Windows, PowerShell, VS Code, `C:\Projects\Campus_Loop` (`client/` on 5173, `server/` on 5000), repo `anjaligupta061/CampusLoop`, branch `main`, Node v24.17.0, Atlas Cluster0 (`campusloop` database).
-- **Start of next session, in order:** (1) brief greeting, (2) `git status` + `git log --oneline -5`, commit this progress file, (3) Section 7 checks, (4) start both servers, (5) begin Day 21 Step 1.
+- **Language/tone:** Hinglish (Roman script), friendly mentor, "bhai" fine. Beginner learning MERN. She sometimes swears when frustrated (e.g. git prompts): stay calm, explain, fix; don't mirror or over-apologise. Short replies like "done"/"tests completed" are common: ask for outputs when they matter.
+- **Teaching style:** one small step at a time; short concept → **complete code** (she usually says "code do") → "what's new" → exact test checklist → one "chhota sawaal" (answers deferred). For files not seen, ask her to paste (one per code block) or give targeted edits; never invent whole existing files. Always name the file and path.
+- **Verify, don't assume:** ask for `git status` + `git log --oneline -3` after commits; don't claim success without it. Watch typos, wrong-folder mistakes (prompt must be `C:\Projects\Campus_Loop`).
+- **Security habits:** never paste `.env` values, connection strings, passwords, `JWT_SECRET`; check `git status` for `.env`/`node_modules` before committing; backend repeats all frontend validation; authorization always server-side using `req.user.id`.
+- **Do not repeat completed work** (Section 3). **No tickets.**
+- **Preserve decisions:** React + Vite (JS), Tailwind v4 (`@theme` tokens brand-50/100/500/600/700, night, night-card; `font-heading`), class-based dark mode (light classes + `dark:`), Layout + `Outlet`, dummy data in `src/data/*.js` (named exports) until each module gets its API, 7 PRD categories, honest copy (no fake counts/ratings/trust scores/impact numbers/chats; forms say "demo only" until saving works), Lost & Found separate from Marketplace, no sensitive info in public Found reports, SmartMatch/AI never invent listings, AI content needs user approval.
+- **Environment:** Windows, PowerShell, VS Code, `C:\Projects\Campus_Loop` (`client/` 5173, `server/` 5000), repo `anjaligupta061/CampusLoop`, branch `main`, Node v24.17.0, Atlas `campusloop` DB.
+- **Start of next session, in order:** greeting → `git status` + `git log --oneline -5`, commit this file → Section 7 checks → start both servers → Day 23 Step 1.
 
 ---
 
@@ -205,14 +206,12 @@ Add Day 21 interview questions (Context vs localStorage, why call `/users/me` on
 | Area | Status |
 |---|---|
 | Frontend pages (Home, Marketplace, Details, Dashboard, Create Listing, Lost & Found, Report, Need Board, Post Need, Profile, Messages) | Done with dummy data; forms save nothing |
-| Express server, MongoDB Atlas connection, `/api/health` | Done (Day 17), DNS workaround in `index.js` |
-| User model | Done |
-| Register API | Done (Day 18) |
-| Login API (JWT) | Done (Day 19) |
-| `auth` + `requireRole` middleware, `GET /api/users/me` | Done (Day 19); `requireRole` unused |
-| Axios helper, Register page, Login page | Done (Day 20) |
-| AuthContext, Navbar Login/Logout, auto-login | **Next — Day 21** |
-| Protected routes, `PUT /api/users/me`, real Profile | Day 22–23 |
+| Express server, Atlas, `/api/health`, DNS workaround | Done (Day 17) |
+| User model, Register, Login (JWT), `auth` middleware, `GET/PUT /api/users/me` | Done (Days 17–22); `requireRole` unused |
+| Axios helper + interceptor, Register/Login pages | Done (Days 20–21) |
+| AuthContext, auth-aware Navbar, auto-login | Done (Day 21) |
+| Protected routes + redirect back | Done (Day 22) |
+| Profile with real user + edit | **Next — Day 23** (page still dummy) |
 | Listing/Lost & Found/Need/Requests backend | Not started |
 | Socket.IO chat, notifications, LoopBack | Not started |
 | SmartMatch, AI assistant, LoopTrust, LoopImpact | Not started |
