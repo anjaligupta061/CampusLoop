@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import api from '../api'
 import { useAuth } from '../context/AuthContext'
 
@@ -17,6 +17,7 @@ function Login() {
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
   const { login } = useAuth()
 
   function handleChange(e) {
@@ -45,7 +46,7 @@ function Login() {
       setLoading(true)
       const res = await api.post('/auth/login', form)
       login(res.data.token, res.data.user)
-      navigate('/dashboard')
+      navigate(location.state?.from?.pathname || '/dashboard', { replace: true })
     } catch (err) {
       setServerError(
         err.response?.data?.message || 'Could not reach the server. Try again.'
