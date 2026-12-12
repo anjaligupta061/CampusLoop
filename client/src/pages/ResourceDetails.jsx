@@ -1,11 +1,64 @@
-import { useParams, Link } from 'react-router-dom'
-import { listings } from '../data/listings'
+import { useEffect, useState } from 'react'
+import { useParams, Link, useNavigate } from 'react-router-dom'
+import api from '../api'
+import { useAuth } from '../context/AuthContext'
 
 function ResourceDetails() {
   const { id } = useParams()
-  const listing = listings.find((item) => item.id === Number(id))
+  const { user } = useAuth()
+  const navigate = useNavigate()
 
-  if (!listing) {
+  const [listing, setListing] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [notFound, setNotFound] = useState(false)
+  const [error, setError] = useState('')
+  const [deleting, setDeleting] = useState(false)
+
+  useEffect(() => {
+    let ignore = false
+
+    async function load() {
+      try {
+        setLoading(true)
+        setError('')
+        setNotFound(false)
+        const res = await api.get(`/listings/${id}`)
+        if (!ignore) setListing(res.data.listing)
+      } catch (err) {
+        if (ignore) return
+        if (err.response?.status === 404) {
+          setNotFound(true)
+        } else {
+          setError('Could not load this listing. Try again.')
+        }
+      } finally {
+        if (!ignore) setLoading(false)
+      }
+    }
+
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [id])
+
+  async function handleDelete() {
+    if (!window.confirm('Delete this listing? This cannot be undone.')) return
+    try {
+      setDeleting(true)
+      await api.delete(`/listings/${id}`)
+      navigate('/marketplace')
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not delete the listing.')
+      setDeleting(false)
+    }
+  }
+
+  if (loading) {
+    return <p className="text-gray-600 dark:text-gray-300">Loading listing...</p>
+  }
+
+  if (notFound || (!listing && !error)) {
     return (
       <div>
         <h1 className="font-heading text-3xl font-bold text-gray-900 dark:text-white">
@@ -21,17 +74,28 @@ function ResourceDetails() {
     )
   }
 
-  let priceText
+  if (!listing) {
+    return (
+      <div>
+        <p className="text-sm text-red-600">{error}</p>
+        <Link to="/marketplace" className="mt-4 inline-block text-brand-600 hover:underline">
+          Back to Marketplace
+        </Link>
+      </div>
+    )
+  }
 
+  let priceText
   if (listing.price === 0) {
     priceText = 'Free'
-  } else if (listing.price === undefined) {
-    priceText = 'Price not set.'
   } else if (listing.type === 'Rent') {
     priceText = `₹${listing.price}/day`
   } else {
     priceText = `₹${listing.price}`
   }
+
+  const userId = user?._id || user?.id
+  const isOwner = userId && listing.owner?._id === userId
 
   return (
     <div>
@@ -51,9 +115,33 @@ function ResourceDetails() {
             {listing.title}
           </h1>
           <p className="mt-2 text-2xl font-semibold text-brand-600">{priceText}</p>
+
+          {listing.description && (
+            <p className="mt-4 text-gray-700 dark:text-gray-200">
+              {listing.description}
+            </p>
+          )}
+
           <p className="mt-4 text-gray-600 dark:text-gray-300">Category: {listing.category}</p>
           <p className="text-gray-600 dark:text-gray-300">Condition: {listing.condition}</p>
           <p className="text-gray-600 dark:text-gray-300">Location: {listing.location}</p>
+          <p className="text-gray-600 dark:text-gray-300">
+            Listed by: {listing.owner?.name || 'Unknown'}
+          </p>
+
+          {isOwner && (
+            <div className="mt-6">
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="rounded-full border border-red-600 px-5 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-60 dark:hover:bg-red-500/10"
+              >
+                {deleting ? 'Deleting...' : 'Delete listing'}
+              </button>
+            </div>
+          )}
+
+          {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
         </div>
       </div>
     </div>

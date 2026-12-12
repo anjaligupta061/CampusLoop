@@ -1,4 +1,5 @@
 import express from 'express'
+import mongoose from 'mongoose'
 import Listing, {
   CATEGORIES,
   LISTING_TYPES,
@@ -6,6 +7,15 @@ import Listing, {
 import { auth } from '../middleware/auth.js'
 
 const router = express.Router()
+
+const EDITABLE_FIELDS = [
+  'title',
+  'description',
+  'category',
+  'type',
+  'condition',
+  'location',
+]
 
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -51,6 +61,25 @@ router.get('/', async (req, res) => {
   }
 })
 
+router.get('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: 'Listing not found' })
+    }
+    const listing = await Listing.findById(req.params.id).populate(
+      'owner',
+      'name'
+    )
+    if (!listing) {
+      return res.status(404).json({ message: 'Listing not found' })
+    }
+    res.json({ listing })
+  } catch (err) {
+    console.error('Get listing error:', err.message)
+    res.status(500).json({ message: 'Something went wrong' })
+  }
+})
+
 router.post('/', auth, async (req, res) => {
   try {
     const { title, description, category, type, price, condition, location } =
@@ -76,6 +105,70 @@ router.post('/', auth, async (req, res) => {
       return res.status(400).json({ message })
     }
     console.error('Create listing error:', err.message)
+    res.status(500).json({ message: 'Something went wrong' })
+  }
+})
+
+router.put('/:id', auth, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: 'Listing not found' })
+    }
+    const listing = await Listing.findById(req.params.id)
+    if (!listing) {
+      return res.status(404).json({ message: 'Listing not found' })
+    }
+    if (listing.owner.toString() !== req.user.id) {
+      return res
+        .status(403)
+        .json({ message: 'You can only edit your own listings' })
+    }
+
+    for (const field of EDITABLE_FIELDS) {
+      if (req.body[field] !== undefined) {
+        listing[field] = req.body[field]
+      }
+    }
+    if (req.body.price !== undefined && req.body.price !== '') {
+      listing.price = Number(req.body.price)
+    }
+    if (listing.type === 'Lend' || listing.type === 'Giveaway') {
+      listing.price = 0
+    }
+
+    await listing.save()
+    res.json({ message: 'Listing updated', listing })
+  } catch (err) {
+    if (err.name === 'ValidationError') {
+      const message = Object.values(err.errors)
+        .map((e) => e.message)
+        .join(', ')
+      return res.status(400).json({ message })
+    }
+    console.error('Update listing error:', err.message)
+    res.status(500).json({ message: 'Something went wrong' })
+  }
+})
+
+router.delete('/:id', auth, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: 'Listing not found' })
+    }
+    const listing = await Listing.findById(req.params.id)
+    if (!listing) {
+      return res.status(404).json({ message: 'Listing not found' })
+    }
+    if (listing.owner.toString() !== req.user.id) {
+      return res
+        .status(403)
+        .json({ message: 'You can only delete your own listings' })
+    }
+
+    await listing.deleteOne()
+    res.json({ message: 'Listing deleted' })
+  } catch (err) {
+    console.error('Delete listing error:', err.message)
     res.status(500).json({ message: 'Something went wrong' })
   }
 })
