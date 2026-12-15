@@ -5,8 +5,38 @@ import Listing, {
   LISTING_TYPES,
 } from '../models/Listing.js'
 import { auth } from '../middleware/auth.js'
+import multer from 'multer'
+import { uploadBuffer } from '../config/cloudinary.js'
 
 const router = express.Router()
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 3 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp']
+    if (allowed.includes(file.mimetype)) {
+      cb(null, true)
+    } else {
+      cb(new Error('Only JPG, PNG or WEBP images are allowed'))
+    }
+  },
+})
+
+function handleUpload(req, res, next) {
+  upload.array('images', 3)(req, res, (err) => {
+    if (err) {
+      const message =
+        err.code === 'LIMIT_FILE_SIZE'
+          ? 'Each image must be under 5 MB'
+          : err.code === 'LIMIT_UNEXPECTED_FILE' || err.code === 'LIMIT_FILE_COUNT'
+            ? 'You can upload at most 3 images'
+            : err.message
+      return res.status(400).json({ message })
+    }
+    next()
+  })
+}
 
 const EDITABLE_FIELDS = [
   'title',
@@ -80,10 +110,15 @@ router.get('/:id', async (req, res) => {
   }
 })
 
-router.post('/', auth, async (req, res) => {
+router.post('/', auth, handleUpload, async (req, res) => {
   try {
     const { title, description, category, type, price, condition, location } =
       req.body
+
+    const images = []
+    for (const file of req.files || []) {
+      images.push(await uploadBuffer(file.buffer))
+    }
 
     const listing = await Listing.create({
       title,
@@ -93,6 +128,7 @@ router.post('/', auth, async (req, res) => {
       condition,
       location,
       price: price === undefined || price === '' ? 0 : Number(price),
+      images,
       owner: req.user.id,
     })
 

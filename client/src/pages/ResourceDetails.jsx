@@ -104,9 +104,22 @@ function ResourceDetails() {
       </Link>
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/10 dark:bg-night-card">
-        <div className="flex aspect-[16/9] items-center justify-center bg-gray-100 text-gray-400 dark:bg-white/5">
-          No image
-        </div>
+        {listing.images?.length > 0 ? (
+          <div className="flex gap-2 overflow-x-auto bg-gray-100 p-2 dark:bg-white/5">
+            {listing.images.map((src) => (
+              <img
+                key={src}
+                src={src}
+                alt={listing.title}
+                className="h-64 w-auto rounded-xl object-cover"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="flex aspect-[16/9] items-center justify-center bg-gray-100 text-gray-400 dark:bg-white/5">
+            No image
+          </div>
+        )}
         <div className="p-6">
           <span className="rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-700 dark:border-white/10 dark:text-gray-200">
             {listing.type}

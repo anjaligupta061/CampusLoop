@@ -21,6 +21,8 @@ function CreateListing() {
   const [success, setSuccess] = useState(false)
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [files, setFiles] = useState([])
+  const [fileKey, setFileKey] = useState(0)
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -32,6 +34,26 @@ function CreateListing() {
     } else {
       setErrors({ ...errors, [name]: '' })
     }
+  }
+
+  function handleFiles(e) {
+    const chosen = Array.from(e.target.files)
+    setServerError('')
+
+    if (chosen.length > 3) {
+      setErrors({ ...errors, images: 'You can upload at most 3 images' })
+      setFiles([])
+      setFileKey(fileKey + 1)
+      return
+    }
+    if (chosen.some((f) => f.size > 5 * 1024 * 1024)) {
+      setErrors({ ...errors, images: 'Each image must be under 5 MB' })
+      setFiles([])
+      setFileKey(fileKey + 1)
+      return
+    }
+    setErrors({ ...errors, images: '' })
+    setFiles(chosen)
   }
 
   async function handleSubmit(e) {
@@ -69,9 +91,14 @@ function CreateListing() {
 
     try {
       setLoading(true)
-      await api.post('/listings', listing)
+      const data = new FormData()
+      Object.entries(listing).forEach(([key, value]) => data.append(key, value))
+      files.forEach((file) => data.append('images', file))
+      await api.post('/listings', data)
       setSuccess(true)
       setForm(emptyForm)
+      setFiles([])
+      setFileKey(fileKey + 1)
     } catch (err) {
       setServerError(
         err.response?.data?.message || 'Could not reach the server. Try again.'
@@ -182,6 +209,21 @@ function CreateListing() {
         />
         {errors.location && (
           <p className="mt-1 text-sm text-red-600">{errors.location}</p>
+        )}
+
+        <input
+          key={fileKey}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          onChange={handleFiles}
+          className="mt-4 block w-full text-sm text-gray-600 dark:text-gray-300 md:max-w-md"
+        />
+        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          Optional. Up to 3 images (JPG, PNG, WEBP), 5 MB each.
+        </p>
+        {errors.images && (
+          <p className="mt-1 text-sm text-red-600">{errors.images}</p>
         )}
 
         <button
