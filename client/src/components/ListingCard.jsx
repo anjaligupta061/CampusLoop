@@ -30,7 +30,7 @@ function ListingCard({ id, title, price, type, condition, location, image }) {
         <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-700 dark:bg-white/10 dark:text-brand-100">
           {type}
         </span>
-        <SaveButton />
+        <SaveButton id={id}/>
       </div>
       <h3 className="mt-3 font-heading text-lg font-semibold text-gray-900 dark:text-white">
         <Link to={`/marketplace/${id}`} className="hover:text-brand-600">

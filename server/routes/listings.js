@@ -91,6 +91,18 @@ router.get('/', async (req, res) => {
   }
 })
 
+router.get('/stats', async (req, res) => {
+  try {
+    const open = { status: { $ne: 'Closed' } }
+    const total = await Listing.countDocuments(open)
+    const free = await Listing.countDocuments({ ...open, price: 0 })
+    res.json({ total, free })
+  } catch (err) {
+    console.error('Stats error:', err.message)
+    res.status(500).json({ message: 'Something went wrong' })
+  }
+})
+
 router.get('/:id', async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {

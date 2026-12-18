@@ -91,6 +91,7 @@ router.post('/login', async (req, res) => {
         college: user.college,
         location: user.location,
         role: user.role,
+        savedListings: user.savedListings,
       },
     })
   } catch (err) {

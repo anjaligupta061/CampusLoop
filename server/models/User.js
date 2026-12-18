@@ -14,6 +14,7 @@ const userSchema = new mongoose.Schema(
     college: { type: String, trim: true, default: '' },
     location: { type: String, trim: true, default: '' },
     role: { type: String, enum: ['student', 'admin'], default: 'student' },
+    savedListings: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Listing' }],
   },
   { timestamps: true }
 )

@@ -6,11 +6,11 @@ import SearchBar from '../components/SearchBar'
 import { Tag, CalendarClock, Handshake, Gift, ShieldCheck, MessageCircle, Sparkles, Leaf } from 'lucide-react'
 import ActionCard from '../components/ActionCard'
 import FeatureItem from '../components/FeatureItem'
-import { listings } from '../data/listings'
 import { Link } from 'react-router-dom'
-import { useContext } from 'react'
 import { ThemeContext } from '../context/ThemeContext'
 import heroDarkImg from '../assets/hero_dark.png'
+import { useContext, useEffect, useState } from 'react'
+import api from '../api'
 
 const actions = [
   { title: 'Sell', subtitle: 'List your item', icon: Tag, tint: 'bg-violet-100 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300' },
@@ -29,6 +29,14 @@ const features = [
 function Home() {
 
   const { isDark } = useContext(ThemeContext)
+  const [featured, setFeatured] = useState([])
+
+  useEffect(() => {
+    api
+      .get('/listings', { params: { limit: 4 } })
+      .then((res) => setFeatured(res.data.listings))
+      .catch(() => {})
+  }, [])
   
   return (
     
@@ -85,8 +93,8 @@ function Home() {
           </Link>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {listings.slice(0, 4).map((item) => (
-            <ListingCard key={item.id} {...item} />
+          {featured.map((item) => (
+            <ListingCard key={item._id} {...item} id={item._id} image={item.images?.[0]} />
           ))}
         </div>
       </section>
