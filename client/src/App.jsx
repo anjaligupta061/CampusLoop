@@ -14,6 +14,7 @@ import ResourceDetails from './pages/ResourceDetails'
 import CreateListing from './pages/CreateListing'
 import ReportLostFound from './pages/ReportLostFound'
 import PostNeed from './pages/PostNeed'
+import EditListing from './pages/EditListing'
 import Register from './pages/Register'
 
 function App() {
@@ -73,6 +74,15 @@ function App() {
           element={
             <ProtectedRoute>
               <Profile />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/edit-listing/:id"
+          element={
+            <ProtectedRoute>
+              <EditListing />
             </ProtectedRoute>
           }
         />

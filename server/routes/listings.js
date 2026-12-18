@@ -2,6 +2,7 @@ import express from 'express'
 import mongoose from 'mongoose'
 import Listing, {
   CATEGORIES,
+  CONDITIONS,
   LISTING_TYPES,
 } from '../models/Listing.js'
 import { auth } from '../middleware/auth.js'
@@ -53,7 +54,7 @@ function escapeRegex(text) {
 
 router.get('/', async (req, res) => {
   try {
-    const { search, category, type } = req.query
+    const { search, category, type, condition, minPrice, maxPrice, sort } = req.query
     const page = Math.max(parseInt(req.query.page) || 1, 1)
     const limit = Math.min(Math.max(parseInt(req.query.limit) || 12, 1), 50)
 
@@ -72,9 +73,34 @@ router.get('/', async (req, res) => {
       filter.type = type
     }
 
+    if (condition && CONDITIONS.includes(condition)) {
+      filter.condition = condition
+    }
+
+    const priceFilter = {}
+    const min = Number(minPrice)
+    const max = Number(maxPrice)
+    if (minPrice !== undefined && minPrice !== '' && min >= 0) {
+      priceFilter.$gte = min
+    }
+    if (maxPrice !== undefined && maxPrice !== '' && max >= 0) {
+      priceFilter.$lte = max
+    }
+    if (Object.keys(priceFilter).length > 0) {
+      filter.price = priceFilter
+    }
+
+    const SORTS = {
+      newest: { createdAt: -1 },
+      priceAsc: { price: 1, createdAt: -1 },
+      priceDesc: { price: -1, createdAt: -1 },
+    }
+    const sortBy = SORTS[sort] || SORTS.newest
+
+
     const total = await Listing.countDocuments(filter)
     const listings = await Listing.find(filter)
-      .sort({ createdAt: -1 })
+      .sort(sortBy)
       .skip((page - 1) * limit)
       .limit(limit)
       .populate('owner', 'name')

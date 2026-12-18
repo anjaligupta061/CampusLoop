@@ -5,6 +5,17 @@ import api from '../api'
 import { categories } from '../data/categories'
 
 const types = ['All', 'Sell', 'Rent', 'Lend', 'Giveaway']
+const conditions = ['Like new', 'Excellent', 'Good', 'Fair']
+const sortOptions = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'priceAsc', label: 'Price: low to high' },
+  { value: 'priceDesc', label: 'Price: high to low' },
+]
+
+const selectClass =
+  'rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 dark:border-white/10 dark:bg-night-card dark:text-gray-200'
+const priceClass =
+  'w-28 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-900 outline-none focus:border-brand-500 dark:border-white/10 dark:bg-night-card dark:text-white'
 
 function Marketplace() {
   const [searchParams] = useSearchParams()
@@ -14,6 +25,12 @@ function Marketplace() {
   const [selectedCategory, setSelectedCategory] = useState(
     searchParams.get('category') || 'All'
   )
+  const [selectedCondition, setSelectedCondition] = useState('All')
+  const [minPrice, setMinPrice] = useState('')
+  const [maxPrice, setMaxPrice] = useState('')
+  const [debouncedMin, setDebouncedMin] = useState('')
+  const [debouncedMax, setDebouncedMax] = useState('')
+  const [sort, setSort] = useState('newest')
   const [page, setPage] = useState(1)
 
   const [listings, setListings] = useState([])
@@ -24,10 +41,12 @@ function Marketplace() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchText)
+      setDebouncedMin(minPrice)
+      setDebouncedMax(maxPrice)
       setPage(1)
     }, 300)
     return () => clearTimeout(timer)
-  }, [searchText])
+  }, [searchText, minPrice, maxPrice])
 
   useEffect(() => {
     let ignore = false
@@ -36,10 +55,13 @@ function Marketplace() {
       try {
         setLoading(true)
         setError('')
-        const params = { page }
+        const params = { page, sort }
         if (debouncedSearch.trim() !== '') params.search = debouncedSearch.trim()
         if (selectedType !== 'All') params.type = selectedType
         if (selectedCategory !== 'All') params.category = selectedCategory
+        if (selectedCondition !== 'All') params.condition = selectedCondition
+        if (debouncedMin !== '') params.minPrice = debouncedMin
+        if (debouncedMax !== '') params.maxPrice = debouncedMax
 
         const res = await api.get('/listings', { params })
         if (ignore) return
@@ -59,7 +81,27 @@ function Marketplace() {
     return () => {
       ignore = true
     }
-  }, [debouncedSearch, selectedType, selectedCategory, page])
+  }, [
+    debouncedSearch,
+    selectedType,
+    selectedCategory,
+    selectedCondition,
+    debouncedMin,
+    debouncedMax,
+    sort,
+    page,
+  ])
+
+  function clearFilters() {
+    setSearchText('')
+    setSelectedType('All')
+    setSelectedCategory('All')
+    setSelectedCondition('All')
+    setMinPrice('')
+    setMaxPrice('')
+    setSort('newest')
+    setPage(1)
+  }
 
   return (
     <div>
@@ -107,21 +149,78 @@ function Marketplace() {
         ))}
       </div>
 
-      <select
-        value={selectedCategory}
-        onChange={(e) => {
-          setSelectedCategory(e.target.value)
-          setPage(1)
-        }}
-        className="mt-4 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 dark:border-white/10 dark:bg-night-card dark:text-gray-200"
-      >
-        <option value="All">All Categories</option>
-        {categories.map((c) => (
-          <option key={c.name} value={c.name}>
-            {c.name}
-          </option>
-        ))}
-      </select>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <select
+          value={selectedCategory}
+          onChange={(e) => {
+            setSelectedCategory(e.target.value)
+            setPage(1)
+          }}
+          className={selectClass}
+        >
+          <option value="All">All Categories</option>
+          {categories.map((c) => (
+            <option key={c.name} value={c.name}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={selectedCondition}
+          onChange={(e) => {
+            setSelectedCondition(e.target.value)
+            setPage(1)
+          }}
+          className={selectClass}
+        >
+          <option value="All">Any condition</option>
+          {conditions.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+
+        <input
+          type="number"
+          min="0"
+          value={minPrice}
+          onChange={(e) => setMinPrice(e.target.value)}
+          placeholder="Min ₹"
+          className={priceClass}
+        />
+        <input
+          type="number"
+          min="0"
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(e.target.value)}
+          placeholder="Max ₹"
+          className={priceClass}
+        />
+
+        <select
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value)
+            setPage(1)
+          }}
+          className={selectClass}
+        >
+          {sortOptions.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+
+        <button
+          onClick={clearFilters}
+          className="text-sm font-medium text-brand-600 hover:underline"
+        >
+          Clear filters
+        </button>
+      </div>
 
       {loading && (
         <p className="mt-6 text-gray-600 dark:text-gray-300">
@@ -133,7 +232,7 @@ function Marketplace() {
 
       {!loading && !error && listings.length === 0 && (
         <p className="mt-6 text-gray-600 dark:text-gray-300">
-          No listings found. Try a different search.
+          No listings found. Try different filters.
         </p>
       )}
 

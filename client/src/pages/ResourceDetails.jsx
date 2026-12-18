@@ -144,6 +144,12 @@ function ResourceDetails() {
 
           {isOwner && (
             <div className="mt-6">
+              <Link
+                to={`/edit-listing/${id}`}
+                className="mr-3 inline-block rounded-full border border-brand-600 px-5 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:text-brand-100 dark:hover:bg-white/10"
+              >
+                Edit listing
+              </Link>
               <button
                 onClick={handleDelete}
                 disabled={deleting}
