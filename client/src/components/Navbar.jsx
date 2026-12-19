@@ -12,6 +12,7 @@ const links = [
   { to: '/need-board', label: 'Need Board' },
   { to: '/messages', label: 'Messages' },
   { to: '/profile', label: 'Profile' },
+  { to: '/requests', label: 'Requests' },
 ]
 
 function Navbar() {

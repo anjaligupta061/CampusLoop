@@ -138,7 +138,7 @@ function RequestForm({ listing, isOwner }) {
 
       {success && (
         <p className="mt-4 text-sm text-green-600 dark:text-green-400">
-          Request sent! The owner will see it once the requests inbox is built.
+          Request sent! Track it under Requests.
         </p>
       )}
       {serverError && <p className="mt-4 text-sm text-red-600">{serverError}</p>}

@@ -16,6 +16,7 @@ import ReportLostFound from './pages/ReportLostFound'
 import PostNeed from './pages/PostNeed'
 import EditListing from './pages/EditListing'
 import Register from './pages/Register'
+import Requests from './pages/Requests'
 
 function App() {
   return (
@@ -83,6 +84,15 @@ function App() {
           element={
             <ProtectedRoute>
               <EditListing />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/requests"
+          element={
+            <ProtectedRoute>
+              <Requests />
             </ProtectedRoute>
           }
         />
