@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import api from '../api'
 import { useAuth } from '../context/AuthContext'
+import RequestForm from '../components/RequestForm'
 
 function ResourceDetails() {
   const { id } = useParams()
@@ -95,7 +96,7 @@ function ResourceDetails() {
   }
 
   const userId = user?._id || user?.id
-  const isOwner = userId && listing.owner?._id === userId
+  const isOwner = Boolean(userId && listing.owner?._id === userId)
 
   return (
     <div>
@@ -120,6 +121,7 @@ function ResourceDetails() {
             No image
           </div>
         )}
+
         <div className="p-6">
           <span className="rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-700 dark:border-white/10 dark:text-gray-200">
             {listing.type}
@@ -159,6 +161,8 @@ function ResourceDetails() {
               </button>
             </div>
           )}
+
+          <RequestForm listing={listing} isOwner={isOwner} />
 
           {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
         </div>

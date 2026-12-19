@@ -6,6 +6,7 @@ import mongoose from 'mongoose'
 import authRoutes from './routes/auth.js'
 import userRoutes from './routes/users.js'
 import listingRoutes from './routes/listings.js'
+import requestRoutes from './routes/requests.js'
 
 dns.setServers(['8.8.8.8', '8.8.4.4'])
 
@@ -17,6 +18,7 @@ app.use(express.json())
 app.use('/api/auth', authRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/listings', listingRoutes)
+app.use('/api/requests', requestRoutes)
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' })
